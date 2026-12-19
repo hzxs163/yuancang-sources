@@ -67,7 +67,9 @@ STATE_DIR = os.path.join(HERE, "state")
 # Each site keeps its own pool and catalog so a run never has to hold both
 # sites' entries in memory at once (the runner died with exit 137 doing that).
 CATALOG_PATH = os.path.join(STATE_DIR, "catalog-yuancang.json")
-POOL_PATH = os.path.join(STATE_DIR, "pool-yuancang.json")
+# The pool is JSON Lines, not one JSON doc: a multi-GB single doc cannot be
+# parsed in one piece on the runner (exit 137), one line per record can.
+POOL_PATH = os.path.join(STATE_DIR, "pool-yuancang.jsonl")
 # Every repository site (yuancang.cc, yck2027.vip, ...) gets its own pair of
 # output files: <files_prefix>-<site>.json for book and subscription sources.
 SITE = "yuancang"
@@ -279,6 +281,29 @@ def save_json(path, data, indent=None):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=indent, sort_keys=indent is not None)
+    os.replace(tmp, path)
+
+
+def load_pool(path):
+    """Pool as a dict, read one JSONL record at a time (constant memory)."""
+    pool = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                if not line.strip():
+                    continue
+                rec = json.loads(line)
+                pool[rec["k"]] = rec["v"]
+    return pool
+
+
+def save_pool(path, pool):
+    """Pool back to JSON Lines, one write per record (no giant string)."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        for k, v in pool.items():
+            f.write(json.dumps({"k": k, "v": v}, ensure_ascii=False) + "\n")
     os.replace(tmp, path)
 
 
@@ -520,9 +545,8 @@ def main(argv=None):
     ap.add_argument("--refresh", action="store_true", help="re-fetch every listing, ignoring state")
     args = ap.parse_args(argv)
 
-    log("loading state (the pool is large, parsing it is quiet for ~half a minute)")
     catalog = load_json(CATALOG_PATH, {})
-    pool = load_json(POOL_PATH, {})
+    pool = load_pool(POOL_PATH)
     if not pool:
         log("no entry pool found - doing a full crawl")
     else:
@@ -533,7 +557,7 @@ def main(argv=None):
     def checkpoint():
         if not args.dry_run:
             save_json(CATALOG_PATH, catalog, indent=1)
-            save_json(POOL_PATH, pool)
+            save_pool(POOL_PATH, pool)
 
     try:
         counters = crawl(client, catalog, pool, args.limit, args.refresh,

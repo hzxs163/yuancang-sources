@@ -36,8 +36,9 @@ CHECKPOINT_EVERY = y.CHECKPOINT_EVERY
 
 # This site keeps its own pool and catalog in state/<file>-yck.json, separate
 # from yuancang.cc, so each crawl process only holds one site in memory.
+# The pool is JSON Lines (see yuancang.py) to survive multi-GB sizes.
 CATALOG_PATH = os.path.join(y.STATE_DIR, "catalog-yck.json")
-POOL_PATH = os.path.join(y.STATE_DIR, "pool-yck.json")
+POOL_PATH = os.path.join(y.STATE_DIR, "pool-yck.jsonl")
 
 # Each site gets its own limiter; yck2027 showed no 429s at 8 workers
 # (~15 req/min, 32 requests in 30s), so it is not bound by yuancang's quota.
@@ -118,10 +119,9 @@ def main(argv=None):
     ap.add_argument("--refresh", action="store_true")
     args = ap.parse_args(argv)
 
-    log("loading state (the pool is large, parsing it is quiet for ~half a minute)")
     catalog = y.load_json(CATALOG_PATH, {})
-    pool = y.load_json(POOL_PATH, {})
-    log(f"catalog has {len(catalog)} listings, pool has {len(pool)}")
+    pool = y.load_pool(POOL_PATH)
+    log(f"pool has {len(pool)} listings, catalog has {len(catalog)}")
     counters = {"listed": 0, "fetched": 0, "reused": 0, "failed": 0}
     seen = {}
 
@@ -147,7 +147,7 @@ def main(argv=None):
     def checkpoint():
         if not args.dry_run:
             y.save_json(CATALOG_PATH, catalog, indent=1)
-            y.save_json(POOL_PATH, pool)
+            y.save_pool(POOL_PATH, pool)
 
     def work(job):
         section, source_id = job
@@ -187,7 +187,7 @@ def main(argv=None):
 
     if not args.dry_run:
         y.save_json(CATALOG_PATH, catalog, indent=1)
-        y.save_json(POOL_PATH, pool)
+        y.save_pool(POOL_PATH, pool)
 
     # Export this site right away, so its data reaches output/ and the viewer
     # even if the other site's crawl fails later. --limit runs are tests and
@@ -196,7 +196,7 @@ def main(argv=None):
         valid, suspects, invalid, stats = y.dedupe_and_validate(pool, catalog)
         counters["invalid_entries_pruned"] = y.prune_invalid(pool)
         y.write_outputs(valid, suspects, invalid, counters, stats)
-        y.save_json(POOL_PATH, pool)
+        y.save_pool(POOL_PATH, pool)
         log("exported: " + json.dumps(stats.get(SITE, {}), ensure_ascii=False))
     log("done: " + json.dumps(counters, ensure_ascii=False))
     return 0

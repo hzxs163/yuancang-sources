@@ -36,7 +36,7 @@
 2. **增量抓取内容**（每条是一个 Legado 源 JSON 数组，一个文件可能含多条源）
    - 源仓：`GET /api/v1/sources/{id}/content`
    - 源仓库：`GET /yuedu/<section>/json/id/<id>.json`
-   - `state/catalog-<site>.json`（提交进仓库）记录已抓条目，`state/pool-<site>.json`（放 Actions 缓存）保存解析结果
+   - `state/catalog-<site>.json`（提交进仓库）记录已抓条目，`state/pool-<site>.jsonl`（放 Actions 缓存，JSONL 逐行存取）保存解析结果
    - 只重新拉取新出现的、有变化的或上次失败的条目；从站点下架的条目继续保留，不再请求
    - 缓存缺失时自动全量抓取；`--refresh` 或 Actions 手动触发的 refresh 选项可强制全量
    - 每 100 条落盘一次，运行中途失败也能从断点续抓

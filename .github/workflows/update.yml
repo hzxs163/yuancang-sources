@@ -30,18 +30,40 @@ jobs:
         with:
           python-version: "3.12"
 
-      # Each site keeps its own pool in state/pool-<site>.json; the pools are
-      # large, so they live in the Actions cache instead of git. Pools are
-      # restored and saved per site, right around that site's crawl: a run
-      # killed later keeps everything the earlier site finished. A cache miss
-      # simply means one full crawl for that site.
+      # Pools are JSON Lines now (one {"k": key, "v": record} per line): the
+      # old single-doc pools cannot be parsed whole on the runner (exit 137
+      # at ~1.5GB), while a line-by-line load peaks at one record. Caches are
+      # bound to the path list they were saved with, so the new format
+      # restores first and the legacy single-doc pool restores separately
+      # under its own path, then streams into the new format (self-retiring:
+      # both legacy steps skip once any JSONL cache exists).
       - name: Restore yck pool
         uses: actions/cache/restore@v4
         with:
-          path: state/pool-yck.json
-          key: pool-yck-${{ github.run_id }}
+          path: state/pool-yck.jsonl
+          key: pool-yck-jsonl-${{ github.run_id }}
           restore-keys: |
-            pool-yck-
+            pool-yck-jsonl-
+
+      - name: Restore legacy yck pool
+        if: hashFiles('state/pool-yck.jsonl') == ''
+        uses: actions/cache/restore@v4
+        with:
+          path: state/pool-yck.json
+          key: legacy-pool-yck-${{ github.run_id }}
+          restore-keys: |
+            pool-yck-50480564453
+
+      - name: Convert legacy yck pool to JSONL
+        if: hashFiles('state/pool-yck.jsonl') == ''
+        run: |
+          if [ -f state/pool-yck.json ]; then
+            python -m pip install --quiet ijson
+            python .github/pool_to_jsonl.py state/pool-yck.json state/pool-yck.jsonl
+            rm state/pool-yck.json
+          else
+            echo "no legacy pool in cache; yck will do a full crawl"
+          fi
 
       - name: Crawl yck2027.vip
         run: python yck.py ${{ inputs.refresh && '--refresh' || '' }}
@@ -51,8 +73,8 @@ jobs:
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
-          path: state/pool-yck.json
-          key: pool-yck-${{ github.run_id }}
+          path: state/pool-yck.jsonl
+          key: pool-yck-jsonl-${{ github.run_id }}
 
       # Commit right after each crawl so finished work survives a later failure.
       - name: Save yck results
@@ -62,19 +84,17 @@ jobs:
       - name: Restore yuancang pool
         uses: actions/cache/restore@v4
         with:
-          path: state/pool-yuancang.json
-          key: pool-yuancang-${{ github.run_id }}
+          path: state/pool-yuancang.jsonl
+          key: pool-yuancang-jsonl-${{ github.run_id }}
           restore-keys: |
-            pool-yuancang-
+            pool-yuancang-jsonl-
 
       # One-time migration: the complete pool from the 2026-12-19 02:31 full
       # crawl is cached under the old single-pool layout as state/pool.json
-      # (key yuancang-pool-50432127529). Actions caches are bound to the path
-      # list they were saved with, so it can only be restored under that old
-      # path - then renamed to the per-site name. Skipped once any
-      # pool-yuancang-* cache exists.
-      - name: Migrate old-format yuancang pool
-        if: hashFiles('state/pool-yuancang.json') == ''
+      # (key yuancang-pool-50432127529). It can only be restored under that
+      # old path, then streamed into the JSONL format.
+      - name: Restore old-format yuancang pool
+        if: hashFiles('state/pool-yuancang.jsonl') == ''
         uses: actions/cache/restore@v4
         with:
           path: state/pool.json
@@ -82,11 +102,13 @@ jobs:
           restore-keys: |
             yuancang-pool-50432127529
 
-      - name: Rename migrated pool
-        if: hashFiles('state/pool-yuancang.json') == ''
+      - name: Convert old-format yuancang pool to JSONL
+        if: hashFiles('state/pool-yuancang.jsonl') == ''
         run: |
           if [ -f state/pool.json ]; then
-            mv state/pool.json state/pool-yuancang.json
+            python -m pip install --quiet ijson
+            python .github/pool_to_jsonl.py state/pool.json state/pool-yuancang.jsonl
+            rm state/pool.json
           else
             echo "old-format pool not in cache anymore; yuancang will do a full crawl"
           fi
@@ -102,8 +124,8 @@ jobs:
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
-          path: state/pool-yuancang.json
-          key: pool-yuancang-${{ github.run_id }}
+          path: state/pool-yuancang.jsonl
+          key: pool-yuancang-jsonl-${{ github.run_id }}
 
       - name: Save yuancang results
         if: always()
