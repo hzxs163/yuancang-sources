@@ -69,5 +69,7 @@ jobs:
             echo "no changes"
           else
             git commit -m "update sources $(date -u +%Y-%m-%d)"
+            # main may have moved while the crawl ran (e.g. code pushes)
+            git pull --rebase origin main
             git push
           fi
