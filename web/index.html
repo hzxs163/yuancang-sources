@@ -46,8 +46,15 @@
 
   <ul class="list" id="list"></ul>
   <div id="sentinel" class="sentinel"></div>
+  <div class="status" id="loading" hidden>
+    <span class="spinner" aria-hidden="true"></span>
+    <span id="loading-text">正在下载数据…</span>
+  </div>
   <p class="empty" id="empty" hidden>没有匹配的条目</p>
-  <p class="empty error" id="error" hidden></p>
+  <div class="status error" id="error" hidden>
+    <span id="error-text">加载失败</span>
+    <button class="btn" id="retry" type="button">重试</button>
+  </div>
 
   <footer>
     <p>数据来源 <a href="https://yuancang.cc" target="_blank" rel="noreferrer">源仓 yuancang.cc</a> · 由 GitHub Actions 每日自动抓取、去重、校验</p>

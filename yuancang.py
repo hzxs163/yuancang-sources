@@ -70,6 +70,11 @@ OUT_DIR = os.path.join(HERE, "output")
 OUT_FILES = {"book": os.path.join(OUT_DIR, "booksource.json"),
              "sub": os.path.join(OUT_DIR, "subscribe.json")}
 
+# Chunky copies served from the Pages site itself (same origin, CDN-compressed).
+# Pages rejects files above 25 MiB, so each chunk stays below this cap.
+WEB_DATA_DIR = os.path.join(HERE, "web", "data")
+CHUNK_MAX_BYTES = 20 * 1024 * 1024
+
 # Legado reports an entry as unusable through these status values.
 BAD_STATUS = {"失效", "已失效", "invalid", "disabled", "error"}
 
@@ -406,10 +411,36 @@ def prune_invalid(pool):
     return removed
 
 
+def write_web_chunks(valid):
+    """Split each list into <=CHUNK_MAX_BYTES chunks plus an index for the viewer."""
+    os.makedirs(WEB_DATA_DIR, exist_ok=True)
+    index = {}
+    for kind, items in valid.items():
+        entries = [i["entry"] for i in items]
+        chunks, cur, size = [], [], 0
+        for entry in entries:
+            line = json.dumps(entry, ensure_ascii=False)
+            if cur and size + len(line.encode("utf-8")) > CHUNK_MAX_BYTES:
+                chunks.append(cur)
+                cur, size = [], 0
+            cur.append(entry)
+            size += len(line.encode("utf-8")) + 2
+        if cur:
+            chunks.append(cur)
+        files = []
+        for n, chunk in enumerate(chunks):
+            name = f"{kind}-{n:02d}.json"
+            save_json(os.path.join(WEB_DATA_DIR, name), chunk)
+            files.append(name)
+        index[kind] = files
+    save_json(os.path.join(WEB_DATA_DIR, "index.json"), index)
+
+
 def write_outputs(valid, suspects, invalid, counters, stats):
     os.makedirs(OUT_DIR, exist_ok=True)
     for kind, items in valid.items():
         save_json(OUT_FILES[kind], [i["entry"] for i in items], indent=1)
+    write_web_chunks(valid)
 
     def brief(items):
         return [{"source_id": i["source_id"], "name": i["name"], "reasons": i["reasons"]}

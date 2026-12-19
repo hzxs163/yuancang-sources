@@ -118,7 +118,17 @@ body {
 
 .sentinel { height: 1px; }
 .empty { text-align: center; color: var(--muted); padding: 32px 0; }
-.empty.error { color: var(--danger); }
+.status {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  color: var(--muted); padding: 24px 0; font-size: 14px;
+}
+.status.error { color: var(--danger); }
+.spinner {
+  width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid var(--line); border-top-color: var(--green);
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 
 footer { color: var(--muted); font-size: 12px; text-align: center; padding: 28px 0 36px; }
 footer a { color: inherit; }
@@ -130,6 +140,11 @@ footer a { color: inherit; }
   transition: opacity .2s; z-index: 10;
 }
 .toast.show { opacity: .95; }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+  .item, .item:hover { transition: none; transform: none; }
+}
 
 @media (max-width: 520px) {
   .import-actions { width: 100%; }

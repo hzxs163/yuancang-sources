@@ -1,8 +1,9 @@
 /* Static viewer for the crawled source lists.
- * Data comes from output/*.json, either served next to this page (local dev)
- * or from the GitHub raw URL of this repository on Qoder Sites. */
+ * Lists are loaded from data/index.json + chunk files served next to this
+ * page (same origin, CDN-compressed). The full output/*.json files remain
+ * available in the repository for Legado network import. */
 
-const REPO_RAW = "https://raw.githubusercontent.com/hzxs163/yuancang-sources/main";
+const WEB_DATA = "data";
 
 const KINDS = {
   book: {
@@ -26,30 +27,122 @@ const KINDS = {
 const PAGE = 60;
 const state = {
   tab: "book",
+  index: null,
   data: { book: [], sub: [] },
   filtered: [],
   shown: 0,
   selected: new Set(),
   query: "",
+  loading: { book: false, sub: false },
+  progress: { book: "", sub: "" },
+  error: { book: null, sub: null },
 };
 
 const $ = (id) => document.getElementById(id);
 const listEl = $("list");
 
 function dataUrl(kind) {
-  // Use the local file when the page is served from the repo, raw URL otherwise.
-  if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
-    return `../output/${KINDS[kind].file}`;
+  return `https://raw.githubusercontent.com/hzxs163/yuancang-sources/main/output/${KINDS[kind].file}`;
+}
+
+function fmtBytes(n) {
+  if (!n) return "0 B";
+  if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB";
+  if (n >= 1024) return Math.round(n / 1024) + " KB";
+  return n + " B";
+}
+
+/* fetch + JSON.parse with download progress and two retries */
+async function fetchJson(url, onProgress) {
+  let lastErr;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, attempt * 3000));
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.body) return await res.json();
+      const reader = res.body.getReader();
+      const chunks = [];
+      let received = 0;
+      const total = Number(res.headers.get("content-length")) || 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.length;
+        onProgress(received, total);
+      }
+      const all = new Uint8Array(received);
+      let off = 0;
+      for (const c of chunks) {
+        all.set(c, off);
+        off += c.length;
+      }
+      return JSON.parse(new TextDecoder("utf-8").decode(all));
+    } catch (err) {
+      lastErr = err;
+    }
   }
-  return `${REPO_RAW}/output/${KINDS[kind].file}`;
+  throw lastErr;
+}
+
+async function loadIndex() {
+  if (!state.index) {
+    state.index = await fetchJson(`${WEB_DATA}/index.json`, () => {});
+  }
+  return state.index;
 }
 
 async function load(kind) {
-  if (state.data[kind].length) return;
-  const res = await fetch(dataUrl(kind));
-  if (!res.ok) throw new Error(`加载 ${KINDS[kind].label} 失败 (HTTP ${res.status})`);
-  const items = await res.json();
-  state.data[kind] = Array.isArray(items) ? items : [];
+  if (state.data[kind].length || state.loading[kind]) return;
+  state.loading[kind] = true;
+  state.error[kind] = null;
+  state.progress[kind] = "";
+  renderStatus();
+  updateCounts();
+  let lastPaint = 0;
+  try {
+    const index = await loadIndex();
+    const files = index[kind] || [];
+    const items = [];
+    for (let n = 0; n < files.length; n++) {
+      const chunk = await fetchJson(`${WEB_DATA}/${files[n]}`, (got, total) => {
+        state.progress[kind] = `${n + 1}/${files.length} 块` +
+          (total ? ` ${fmtBytes(got)} / ${fmtBytes(total)}` : "");
+        // repaint at most a few times per second while downloading
+        if (Date.now() - lastPaint > 250) {
+          lastPaint = Date.now();
+          renderStatus();
+        }
+      });
+      if (Array.isArray(chunk)) items.push(...chunk);
+    }
+    state.data[kind] = items;
+  } catch (err) {
+    state.error[kind] = String((err && err.message) || err);
+  } finally {
+    state.loading[kind] = false;
+    renderStatus();
+    updateCounts();
+    if (state.tab === kind) applyFilter();
+  }
+}
+
+function renderStatus() {
+  const kind = state.tab;
+  if (state.loading[kind]) {
+    $("loading").hidden = false;
+    $("loading-text").textContent =
+      `正在下载${KINDS[kind].label}数据` + (state.progress[kind] ? `（${state.progress[kind]}）` : "…");
+    $("error").hidden = true;
+  } else if (state.error[kind]) {
+    $("loading").hidden = true;
+    $("error").hidden = false;
+    $("error-text").textContent = `加载${KINDS[kind].label}失败：${state.error[kind]}`;
+  } else {
+    $("loading").hidden = true;
+    $("error").hidden = true;
+  }
 }
 
 function itemId(kind, item, index) {
@@ -67,8 +160,8 @@ function applyFilter() {
   state.shown = 0;
   listEl.replaceChildren();
   renderMore();
-  $("empty").hidden = state.filtered.length > 0;
-  updateCounts();
+  $("empty").hidden =
+    state.filtered.length > 0 || state.loading[state.tab] || !!state.error[state.tab];
 }
 
 function renderMore() {
@@ -137,8 +230,12 @@ function renderMore() {
 }
 
 function updateCounts() {
-  $("count-book").textContent = state.data.book.length ? `(${state.data.book.length})` : "";
-  $("count-sub").textContent = state.data.sub.length ? `(${state.data.sub.length})` : "";
+  for (const kind of ["book", "sub"]) {
+    const el = $(`count-${kind}`);
+    if (state.data[kind].length) el.textContent = `(${state.data[kind].length})`;
+    else if (state.loading[kind]) el.textContent = "(加载中…)";
+    else el.textContent = "";
+  }
 }
 
 function updateBatchbar() {
@@ -148,7 +245,6 @@ function updateBatchbar() {
 }
 
 function selectedItems() {
-  const k = KINDS[state.tab];
   const out = [];
   state.data[state.tab].forEach((item, index) => {
     if (state.selected.has(itemId(state.tab, item, index))) out.push(item);
@@ -192,21 +288,16 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
 }
 
-async function switchTab(tab) {
+function switchTab(tab) {
   state.tab = tab;
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === tab));
-  $("error").hidden = true;
-  try {
-    await load(tab);
-  } catch (err) {
-    $("error").textContent = err.message;
-    $("error").hidden = false;
-  }
   const k = KINDS[tab];
   $("import-title").textContent = `一键导入全部${k.label}`;
   $("import-url").textContent = dataUrl(tab);
   $("import-link").href = k.scheme + encodeURIComponent(dataUrl(tab));
+  renderStatus();
   applyFilter();
+  load(tab);
 }
 
 function init() {
@@ -250,6 +341,7 @@ function init() {
     updateBatchbar();
   });
 
+  $("retry").addEventListener("click", () => load(state.tab));
   $("import-copy").addEventListener("click", () => copyText(dataUrl(state.tab)).then(() => toast("已复制数据地址")));
   $("copy-selected").addEventListener("click", () => {
     const urls = selectedItems().map((i) => i[KINDS[state.tab].url]).filter(Boolean).join("\n");

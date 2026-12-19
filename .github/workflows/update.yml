@@ -64,6 +64,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -d output ] && git add output/ || true
+          [ -d web/data ] && git add web/data/ || true
           [ -f state/catalog.json ] && git add state/catalog.json || true
           if git diff --cached --quiet; then
             echo "no changes"
