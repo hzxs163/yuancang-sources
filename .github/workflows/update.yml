@@ -49,18 +49,22 @@ jobs:
             python yuancang.py
           fi
 
+      # Save even when the crawl failed: the pool is checkpointed during the
+      # run, so the next run resumes instead of starting over.
       - name: Save entry pool
-        if: hashFiles('state/pool.json') != ''
+        if: always() && hashFiles('state/pool.json') != ''
         uses: actions/cache/save@v4
         with:
           path: state/pool.json
           key: yuancang-pool-${{ github.run_id }}
 
       - name: Commit updated sources
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add output/ state/catalog.json
+          [ -d output ] && git add output/ || true
+          [ -f state/catalog.json ] && git add state/catalog.json || true
           if git diff --cached --quiet; then
             echo "no changes"
           else

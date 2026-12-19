@@ -58,6 +58,10 @@ TIMEOUT = 30
 RATE_LIMIT = int(os.environ.get("YUANCANG_RATE_LIMIT", "90"))
 RATE_WINDOW = 60
 
+# The pool is written to disk every N fetched listings so a failed run keeps
+# its progress and the next run resumes instead of starting over.
+CHECKPOINT_EVERY = int(os.environ.get("YUANCANG_CHECKPOINT_EVERY", "200"))
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE_DIR = os.path.join(HERE, "state")
 CATALOG_PATH = os.path.join(STATE_DIR, "catalog.json")
@@ -273,8 +277,12 @@ def needs_fetch(meta, record, item, refresh):
     return False
 
 
-def crawl(client, catalog, pool, limit, refresh):
-    """Refresh catalog and pool from the live listing; returns run counters."""
+def crawl(client, catalog, pool, limit, refresh, checkpoint):
+    """Refresh catalog and pool from the live listing; returns run counters.
+
+    checkpoint() is called every CHECKPOINT_EVERY fetched listings so progress
+    survives a failed run.
+    """
     counters = {"listed": 0, "fetched": 0, "reused": 0, "failed": 0,
                 "orphaned_kept": 0, "full_refresh": False}
     seen = set()
@@ -329,6 +337,9 @@ def crawl(client, catalog, pool, limit, refresh):
                 done += 1
                 if done % 100 == 0 or done == len(todo):
                     log(f"{label}: fetched {done}/{len(todo)}")
+                if checkpoint and counters["fetched"] % CHECKPOINT_EVERY == 0:
+                    checkpoint()
+                    log(f"checkpoint saved at {counters['fetched']} fetched")
 
     if not limit:  # a partial listing cannot tell what was removed from the site
         for sid in pool:
@@ -430,7 +441,19 @@ def main(argv=None):
         log(f"pool has {len(pool)} listings, catalog has {len(catalog)}")
 
     client = Client()
-    counters = crawl(client, catalog, pool, args.limit, args.refresh)
+
+    def checkpoint():
+        if not args.dry_run:
+            save_json(CATALOG_PATH, catalog, indent=1)
+            save_json(POOL_PATH, pool)
+
+    try:
+        counters = crawl(client, catalog, pool, args.limit, args.refresh,
+                         None if args.dry_run else checkpoint)
+    finally:
+        # keep whatever was fetched even if the run fails half-way
+        checkpoint()
+
     valid, suspects, invalid, stats = dedupe_and_validate(pool, catalog)
     counters["invalid_entries_pruned"] = prune_invalid(pool)
 
@@ -438,8 +461,7 @@ def main(argv=None):
         log("dry-run: not writing files")
     else:
         write_outputs(valid, suspects, invalid, counters, stats)
-        save_json(CATALOG_PATH, catalog, indent=1)
-        save_json(POOL_PATH, pool)
+        checkpoint()
     log("done: " + json.dumps({**counters, **stats}, ensure_ascii=False))
     return 0
 
