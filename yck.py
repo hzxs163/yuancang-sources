@@ -175,7 +175,17 @@ def main(argv=None):
     if not args.dry_run:
         y.save_json(CATALOG_PATH, catalog, indent=1)
         y.save_json(POOL_PATH, pool)
-    log("done: " + json.dumps(counters))
+
+    # Export this site right away, so its data reaches output/ and the viewer
+    # even if the other site's crawl fails later. --limit runs are tests and
+    # must not overwrite real outputs.
+    if not args.dry_run and not args.limit:
+        valid, suspects, invalid, stats = y.dedupe_and_validate(pool, catalog)
+        counters["invalid_entries_pruned"] = y.prune_invalid(pool)
+        y.write_outputs(valid, suspects, invalid, counters, stats)
+        y.save_json(POOL_PATH, pool)
+        log("exported: " + json.dumps(stats.get(SITE, {}), ensure_ascii=False))
+    log("done: " + json.dumps(counters, ensure_ascii=False))
     return 0
 
 
