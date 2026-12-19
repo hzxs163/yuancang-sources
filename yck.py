@@ -17,10 +17,12 @@ import argparse
 import concurrent.futures
 import json
 import os
+import random
 import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 import yuancang as y
@@ -30,6 +32,7 @@ SITE = "yck"
 WORKERS = 16
 RETRIES = 4
 TIMEOUT = 30
+CHECKPOINT_EVERY = y.CHECKPOINT_EVERY
 
 # Each site gets its own limiter; yck2027 showed no 429s at 8 workers
 # (~15 req/min, 32 requests in 30s), so it is not bound by yuancang's quota.
@@ -52,10 +55,12 @@ def log(msg):
 
 
 def get_text(url):
+    """Page text, or None if it is gone or keeps failing (caller decides)."""
     last = None
     for attempt in range(RETRIES):
         LIMITER.acquire()
         req = urllib.request.Request(url, headers={"User-Agent": y.USER_AGENT})
+        # some ids answer 302 to another host; follow like a browser would
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
                 return r.read().decode("utf-8", errors="replace")
@@ -63,11 +68,17 @@ def get_text(url):
             last = exc
             if exc.code == 404:
                 return None
-            time.sleep(min(60, 3 * 2 ** attempt))
+            if exc.code in (301, 302, 303, 307, 308) and exc.headers.get("Location"):
+                url = urllib.parse.urljoin(url, exc.headers["Location"])
+                continue
+            # 403/429 are anti-bot throttling here; back off longer
+            wait = min(120, 10 * 2 ** attempt) if exc.code in (403, 429) else min(60, 3 * 2 ** attempt)
+            time.sleep(wait + random.random() * 5)
         except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
             last = exc
-            time.sleep(min(60, 3 * 2 ** attempt))
-    raise RuntimeError(f"GET {url} failed: {last}")
+            time.sleep(min(60, 3 * 2 ** attempt) + random.random() * 5)
+    log(f"giving up on {url}: {last}")
+    return None
 
 
 def section_ids(section):
@@ -89,7 +100,7 @@ def section_ids(section):
 def fetch_json(section, source_id):
     text = get_text(f"{BASE}/yuedu/{section}/json/id/{source_id}.json")
     if text is None:
-        return None, "404"
+        return None, "unavailable"
     entries, err = y.parse_content(text)
     return entries, err
 
@@ -125,18 +136,28 @@ def main(argv=None):
         def work(source_id):
             return source_id, *fetch_json(section, source_id)
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool_exec:
-            for source_id, entries, err in pool_exec.map(work, todo):
-                key = f"{SITE}-{section}-{source_id}"
-                pool[key] = {"kind": kind, "site": SITE, "section": section,
-                             "source_id": source_id, "entries": entries or [], "error": err}
-                catalog[key] = {"section": section, "kind": kind, "source_id": source_id,
-                                "fetched_at": y.now_iso()}
-                counters["fetched"] += 1
-                if err:
-                    counters["failed"] += 1
-                if counters["fetched"] % 100 == 0:
-                    log(f"fetched {counters['fetched']}")
+        def checkpoint():
+            if not args.dry_run:
+                y.save_json(y.CATALOG_PATH, catalog, indent=1)
+                y.save_json(y.POOL_PATH, pool)
+
+        try:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool_exec:
+                for source_id, entries, err in pool_exec.map(work, todo):
+                    key = f"{SITE}-{section}-{source_id}"
+                    pool[key] = {"kind": kind, "site": SITE, "section": section,
+                                 "source_id": source_id, "entries": entries or [], "error": err}
+                    catalog[key] = {"section": section, "kind": kind, "source_id": source_id,
+                                    "fetched_at": y.now_iso()}
+                    counters["fetched"] += 1
+                    if err:
+                        counters["failed"] += 1
+                    if counters["fetched"] % 100 == 0:
+                        log(f"fetched {counters['fetched']}")
+                    if counters["fetched"] % CHECKPOINT_EVERY == 0:
+                        checkpoint()
+        finally:
+            checkpoint()
 
     # ids no longer listed on the site are kept (same policy as yuancang.py)
     if not args.limit:
