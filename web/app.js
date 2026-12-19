@@ -1,7 +1,7 @@
 /* Static viewer for the crawled source lists.
- * Lists are loaded from data/index.json + chunk files served next to this
- * page (same origin, CDN-compressed). The full output/*.json files remain
- * available in the repository for Legado network import. */
+ * Lists are loaded from data/index.json + JSON Lines chunk files served next
+ * to this page (same origin, CDN-compressed); merged import for Legado goes
+ * through /all/<kind>.json. */
 
 // absolute paths: relative URLs inherit credentials when the page was opened
 // as https://user:pass@host/, and fetch() refuses such URLs
@@ -93,6 +93,30 @@ async function fetchJson(url, onProgress) {
   throw lastErr;
 }
 
+/* fetch a JSON Lines chunk (one entry per line, lines separated by ",") with two retries */
+async function fetchJsonl(url, onProgress) {
+  let lastErr;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, attempt * 3000));
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${url.split("/").pop()}: HTTP ${res.status}`);
+      const text = await res.text();
+      const out = [];
+      for (let line of text.split("\n")) {
+        if (!line) continue;
+        // each line except the last carries the comma separating it from the next
+        if (line.endsWith(",")) line = line.slice(0, -1);
+        out.push(JSON.parse(line));
+      }
+      return out;
+    } catch (err) {
+      lastErr = err instanceof Error ? err : new Error(String(err));
+    }
+  }
+  throw lastErr;
+}
+
 async function loadIndex() {
   if (!state.index) {
     state.index = await fetchJson(`${WEB_DATA}/index.json`, () => {});
@@ -114,7 +138,7 @@ async function load(kind) {
     const items = [];
     for (let n = 0; n < files.length; n++) {
       const { site, file } = files[n];
-      const chunk = await fetchJson(`${WEB_DATA}/${file}`, (got, total) => {
+      const chunk = await fetchJsonl(`${WEB_DATA}/${file}`, (got, total) => {
         state.progress[kind] = `${n + 1}/${files.length} 块` +
           (total ? ` ${fmtBytes(got)} / ${fmtBytes(total)}` : "");
         // repaint at most a few times per second while downloading

@@ -40,11 +40,8 @@ jobs:
         with:
           path: state/pool-yck.json
           key: pool-yck-${{ github.run_id }}
-          # yuancang-pool-* is the old combined cache; matching it once
-          # migrates both pools instead of forcing another full crawl
           restore-keys: |
             pool-yck-
-            yuancang-pool-
 
       - name: Crawl yck2027.vip
         run: python yck.py ${{ inputs.refresh && '--refresh' || '' }}
@@ -69,7 +66,30 @@ jobs:
           key: pool-yuancang-${{ github.run_id }}
           restore-keys: |
             pool-yuancang-
-            yuancang-pool-
+
+      # One-time migration: the complete pool from the 2026-12-19 02:31 full
+      # crawl is cached under the old single-pool layout as state/pool.json
+      # (key yuancang-pool-50432127529). Actions caches are bound to the path
+      # list they were saved with, so it can only be restored under that old
+      # path - then renamed to the per-site name. Skipped once any
+      # pool-yuancang-* cache exists.
+      - name: Migrate old-format yuancang pool
+        if: hashFiles('state/pool-yuancang.json') == ''
+        uses: actions/cache/restore@v4
+        with:
+          path: state/pool.json
+          key: yuancang-pool-migrate-${{ github.run_id }}
+          restore-keys: |
+            yuancang-pool-50432127529
+
+      - name: Rename migrated pool
+        if: hashFiles('state/pool-yuancang.json') == ''
+        run: |
+          if [ -f state/pool.json ]; then
+            mv state/pool.json state/pool-yuancang.json
+          else
+            echo "old-format pool not in cache anymore; yuancang will do a full crawl"
+          fi
 
       - name: Crawl yuancang.cc
         env:

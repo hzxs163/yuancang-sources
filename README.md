@@ -12,14 +12,19 @@
 
 | 文件 | 内容 |
 | --- | --- |
-| `output/booksource-<site>.json` | 该站点的全部有效书源（Legado 书源导入格式） |
-| `output/subscribe-<site>.json` | 该站点的全部有效订阅源（Legado 订阅导入格式） |
+| `web/data/` | 前端和导入接口用的分块数据（每块 ≤20MiB，**JSON Lines 格式**：每行一条源，行间以 `,` 分隔，便于 `/all/` 直接字节拼接） |
+| `web/data/index.json` | 分块索引（kind → [{site, file}]） |
 | `output/report.json` | 本次运行的统计、可疑/无效条目及原因 |
-| `web/data/` | 前端用的分块数据（每块 ≤20MiB，见下文） |
+
+`output/booksource-<site>.json`、`output/subscribe-<site>.json` 仍会在运行时生成（本地调试用），
+但**不提交进仓库**：全量数据可达数百 MB，超过 GitHub 单文件 100 MB 限制。
 
 `<site>` 为 `yuancang` 或 `yck`。在 Legado 里：书源 → 右上角 → 从网络导入，填
-`https://raw.githubusercontent.com/<user>/<repo>/main/output/booksource-yuancang.json`（其余同理）。
-也可以直接用前端页面的「一键导入」，地址是 `https://myyd.pages.dev/all/booksource.json`（订阅源为 `/all/subscribe.json`）。
+
+- 全部书源：`https://myyd.pages.dev/all/booksource.json`（订阅源为 `/all/subscribe.json`）
+- 单站点：`https://myyd.pages.dev/all/booksource.json?site=yck`（或 `?site=yuancang`）
+
+也可以直接用前端页面的「一键导入」按钮。
 
 ## 处理流程
 
@@ -42,7 +47,7 @@
    - 无效（丢弃）：缺少 url/名称、url 不是 http(s)、状态为失效、书源没有 search/explore 规则
    - 可疑（不输出，只记录到 report）：有 url 和名称但缺少搜索或发现地址等
    - 判定无效的条目会同时从条目池里清掉，这是唯一会删除条目的情况
-5. 写出该站点的列表和分块数据；Actions 在每个站点抓完后立即提交一次（`output/`、`web/data/`、`state/catalog-<site>.json`），后面的步骤失败也不会丢已完成的成果
+5. 写出该站点的分块数据（JSON Lines）；Actions 在每个站点抓完后立即提交一次（`web/data/`、`state/catalog-<site>.json`、`output/report.json`），后面的步骤失败也不会丢已完成的成果
 
 ## 本地运行
 
@@ -89,7 +94,8 @@ python yuancang.py --limit 50 --dry-run
 
 访问密码由 [`functions/_middleware.js`](functions/_middleware.js) 做 HTTP Basic Auth 校验：
 在 Pages 项目 Settings → Environment variables 里配置 `SITE_PASS`（必填，不配则站点返回 503），
-`SITE_USER` 可选（默认 `admin`）。注意这只保护页面本身，`output/*.json` 的 GitHub raw 地址仍是公开的。
+`SITE_USER` 可选（默认 `admin`）。`/all/`、`/entry/` 不设密码（阅读 App 无法带密码请求）；`/data/` 分块仍要密码，
+查看器页面与其同源，登录后浏览器请求会自动带上凭据，无需额外处理。
 也可以本地预览：
 
 ```bash

@@ -337,7 +337,12 @@ def crawl(client, catalog, pool, limit, refresh, checkpoint):
             # map keeps listing order, so pool ids stay in a stable sequence
             for sid, entries, err in workers.map(work, todo):
                 item = todo_by_id[sid]
-                pool[sid] = {"kind": kind, "entries": entries or [], "error": err}
+                old = pool.get(sid) or {}
+                if err and old.get("entries"):
+                    # a failed refetch must not wipe what an earlier run got
+                    pool[sid] = {**old, "error": err}
+                else:
+                    pool[sid] = {"kind": kind, "entries": entries or [], "error": err}
                 catalog[sid] = {
                     "updated_at": item.get("updated_at"),
                     "kind": kind,
@@ -446,7 +451,15 @@ def rebuild_index():
 
 
 def write_web_chunks(valid):
-    """Split each site's lists into <=CHUNK_MAX_BYTES chunks plus an index.
+    """Split each site's lists into <=CHUNK_MAX_BYTES chunk files plus an index.
+
+    Chunk files are JSON Lines whose lines are separated by a comma and a
+    newline: one entry per line, each line except the last ending in a comma. That format lets
+    the merged import endpoint (/all/...) stream chunk bytes straight through
+    inside "[" + chunk + "," + chunk + ... + "]" with no per-byte rewriting,
+    keeping the Worker inside its CPU/memory limits even with hundreds of MB
+    of sources, and lets /entry/<file>/<pos> serve one entry by line position
+    without parsing the whole chunk.
 
     index.json maps kind -> [{site, file}] so the viewer can group by site
     and build /entry/<file>/<pos> links. Chunk names sort by site then part
@@ -460,17 +473,20 @@ def write_web_chunks(valid):
         for kind, items in kinds.items():
             chunks, cur, size = [], [], 0
             for it in items:
-                entry = it["entry"]
-                line = json.dumps(entry, ensure_ascii=False)
+                line = json.dumps(it["entry"], ensure_ascii=False)
                 if cur and size + len(line.encode("utf-8")) > CHUNK_MAX_BYTES:
                     chunks.append(cur)
                     cur, size = [], 0
-                cur.append(entry)
-                size += len(line.encode("utf-8")) + 2
+                cur.append(line)
+                size += len(line.encode("utf-8")) + 2  # comma + newline
             if cur:
                 chunks.append(cur)
             for n, chunk in enumerate(chunks):
-                save_json(os.path.join(WEB_DATA_DIR, f"{kind}-{site}-{n:02d}.json"), chunk)
+                path = os.path.join(WEB_DATA_DIR, f"{kind}-{site}-{n:02d}.json")
+                tmp = path + ".tmp"
+                with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(",\n".join(chunk) + "\n")
+                os.replace(tmp, path)
     rebuild_index()
 
 

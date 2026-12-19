@@ -5,3 +5,7 @@ crawl.log
 # entry pools live in the Actions cache, only the small catalogs are committed
 state/pool-*.json
 state/pool.json
+# the merged output lists can reach hundreds of MB and exceed GitHub's 100 MB
+# per-file limit; the web/data chunks + /all/ endpoint serve every import
+output/*.json
+!output/report.json
