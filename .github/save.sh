@@ -8,7 +8,10 @@ git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
 # Only this site's files: outputs are per site, web/data holds this site's
-# chunks plus the shared index, and each site has its own catalog.
+# chunks plus the shared index, and each site has its own catalog. The dirs
+# may not exist yet on a fresh checkout (a failed run rebuilds nothing), and
+# git add -A errors on missing pathspecs.
+mkdir -p output web/data
 git add -A -- output web/data "state/catalog-$site.json"
 if git diff --cached --quiet; then
   echo "no changes for $site"
