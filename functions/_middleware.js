@@ -13,6 +13,12 @@ function timingSafeEqual(a, b) {
 }
 
 export async function onRequest({ request, env, next }) {
+  // Single-entry import links are fetched by the reader app, which cannot
+  // send a password; the data itself is public in the repository.
+  if (new URL(request.url).pathname.startsWith("/entry/")) {
+    return next();
+  }
+
   const expectedPass = env.SITE_PASS;
   if (!expectedPass) {
     return new Response("SITE_PASS 未配置：请在 Pages 项目设置里添加环境变量。", {

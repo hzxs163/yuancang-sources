@@ -115,7 +115,9 @@ async function load(kind) {
           renderStatus();
         }
       });
-      if (Array.isArray(chunk)) items.push(...chunk);
+      if (Array.isArray(chunk)) {
+        chunk.forEach((entry, pos) => items.push({ entry, chunk: files[n], pos }));
+      }
     }
     state.data[kind] = items;
   } catch (err) {
@@ -145,14 +147,14 @@ function renderStatus() {
   }
 }
 
-function itemId(kind, item, index) {
-  return `${kind}:${item[KINDS[kind].url] || ""}|${item[KINDS[kind].name] || ""}|${index}`;
+function itemId(kind, entry, index) {
+  return `${kind}:${entry[KINDS[kind].url] || ""}|${entry[KINDS[kind].name] || ""}|${index}`;
 }
 
 function applyFilter() {
   const k = KINDS[state.tab];
   const q = state.query.trim().toLowerCase();
-  state.filtered = state.data[state.tab].map((item, index) => ({ item, index })).filter(({ item }) => {
+  state.filtered = state.data[state.tab].map((rec, index) => ({ item: rec.entry, rec, index })).filter(({ item }) => {
     if (!q) return true;
     const hay = [item[k.name], item[k.url], item[k.group]].filter(Boolean).join("\n").toLowerCase();
     return hay.includes(q);
@@ -168,7 +170,7 @@ function renderMore() {
   const k = KINDS[state.tab];
   const slice = state.filtered.slice(state.shown, state.shown + PAGE);
   const frag = document.createDocumentFragment();
-  for (const { item, index } of slice) {
+  for (const { item, rec, index } of slice) {
     const id = itemId(state.tab, item, index);
     const li = document.createElement("li");
     li.className = "item";
@@ -219,7 +221,9 @@ function renderMore() {
     const open = document.createElement("a");
     open.className = "btn";
     open.textContent = "导入";
-    open.href = k.scheme + encodeURIComponent(item[k.url] || "");
+    // the reader needs a URL that returns a JSON array, not the source's own site
+    open.href = k.scheme + encodeURIComponent(
+      `${location.origin}/entry/${rec.chunk}/${rec.pos}`);
     actions.append(copy, open);
 
     li.append(cb, body, actions);
