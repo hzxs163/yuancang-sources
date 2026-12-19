@@ -7,14 +7,15 @@ site=$1
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-for path in output "web/data" "state/catalog-$site.json"; do
-  [ -e "$path" ] && git add "$path" || true
-done
+# Only this site's files: outputs are per site, web/data holds this site's
+# chunks plus the shared index, and each site has its own catalog.
+git add -A -- output web/data "state/catalog-$site.json"
 if git diff --cached --quiet; then
   echo "no changes for $site"
   exit 0
 fi
 git commit -m "update $site sources $(date -u +%Y-%m-%d)"
-# main may move while the crawl runs; rebase onto it before pushing
+# main may move while the crawl runs (the other site pushes too); rebase
+# onto it before pushing so neither site's commit is lost
 git pull --rebase origin main
 git push

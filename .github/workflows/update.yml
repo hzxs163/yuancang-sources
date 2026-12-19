@@ -21,7 +21,8 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # a first full crawl of both sites takes ~2h; later runs are incremental
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
 
@@ -30,26 +31,45 @@ jobs:
           python-version: "3.12"
 
       # Each site keeps its own pool in state/pool-<site>.json; the pools are
-      # large, so they live in the Actions cache instead of git. A cache miss
+      # large, so they live in the Actions cache instead of git. Pools are
+      # restored and saved per site, right around that site's crawl: a run
+      # killed later keeps everything the earlier site finished. A cache miss
       # simply means one full crawl for that site.
-      - name: Restore entry pools
+      - name: Restore yck pool
         uses: actions/cache/restore@v4
         with:
-          path: |
-            state/pool-yck.json
-            state/pool-yuancang.json
-          key: yuancang-pool-${{ github.run_id }}
-          restore-keys: yuancang-pool-
+          path: state/pool-yck.json
+          key: pool-yck-${{ github.run_id }}
+          # yuancang-pool-* is the old combined cache; matching it once
+          # migrates both pools instead of forcing another full crawl
+          restore-keys: |
+            pool-yck-
+            yuancang-pool-
 
-      # Separate processes keep the two sites out of one memory budget; each
-      # step checkpoints every 100 fetched listings.
       - name: Crawl yck2027.vip
         run: python yck.py ${{ inputs.refresh && '--refresh' || '' }}
+
+      - name: Save yck pool
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: state/pool-yck.json
+          key: pool-yck-${{ github.run_id }}
 
       # Commit right after each crawl so finished work survives a later failure.
       - name: Save yck results
         if: always()
         run: bash .github/save.sh yck
+
+      - name: Restore yuancang pool
+        uses: actions/cache/restore@v4
+        with:
+          path: state/pool-yuancang.json
+          key: pool-yuancang-${{ github.run_id }}
+          restore-keys: |
+            pool-yuancang-
+            yuancang-pool-
 
       - name: Crawl yuancang.cc
         env:
@@ -57,15 +77,14 @@ jobs:
           YUANCANG_PASSWORD: ${{ secrets.YUANCANG_PASSWORD }}
         run: python yuancang.py ${{ inputs.refresh && '--refresh' || '' }}
 
+      - name: Save yuancang pool
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: state/pool-yuancang.json
+          key: pool-yuancang-${{ github.run_id }}
+
       - name: Save yuancang results
         if: always()
         run: bash .github/save.sh yuancang
-
-      - name: Save entry pools
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            state/pool-yck.json
-            state/pool-yuancang.json
-          key: yuancang-pool-${{ github.run_id }}

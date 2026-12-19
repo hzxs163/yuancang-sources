@@ -123,6 +123,9 @@ def main(argv=None):
     counters = {"listed": 0, "fetched": 0, "reused": 0, "failed": 0}
     seen = {}
 
+    # every section's ids are collected first, so each fetch pool starts at
+    # once instead of waiting behind the next section's page scraping
+    plans = []
     for section, kind in SECTIONS.items():
         ids = section_ids(section)
         seen[section] = ids
@@ -137,32 +140,40 @@ def main(argv=None):
                 counters["reused"] += 1
             else:
                 todo.append(source_id)
+        plans.append((section, kind, todo))
 
-        def work(source_id):
-            return source_id, *fetch_json(section, source_id)
+    def checkpoint():
+        if not args.dry_run:
+            y.save_json(CATALOG_PATH, catalog, indent=1)
+            y.save_json(POOL_PATH, pool)
 
-        def checkpoint():
-            if not args.dry_run:
-                y.save_json(CATALOG_PATH, catalog, indent=1)
-                y.save_json(POOL_PATH, pool)
-
+    def work(job):
+        section, source_id = job
         try:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool_exec:
-                for source_id, entries, err in pool_exec.map(work, todo):
-                    key = f"{SITE}-{section}-{source_id}"
-                    pool[key] = {"kind": kind, "site": SITE, "section": section,
-                                 "source_id": source_id, "entries": entries or [], "error": err}
-                    catalog[key] = {"section": section, "kind": kind, "source_id": source_id,
-                                    "fetched_at": y.now_iso()}
-                    counters["fetched"] += 1
-                    if err:
-                        counters["failed"] += 1
-                    if counters["fetched"] % 100 == 0:
-                        log(f"fetched {counters['fetched']}")
-                    if counters["fetched"] % CHECKPOINT_EVERY == 0:
-                        checkpoint()
-        finally:
-            checkpoint()
+            entries, err = fetch_json(section, source_id)
+        except Exception as exc:  # one bad id must never kill the whole crawl
+            entries, err = None, f"fetch failed: {exc}"
+        return section, source_id, entries, err
+
+    jobs = [(section, source_id) for section, _, todo in plans for source_id in todo]
+    kinds = {section: kind for section, kind, _ in plans}
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool_exec:
+            for section, source_id, entries, err in pool_exec.map(work, jobs):
+                key = f"{SITE}-{section}-{source_id}"
+                pool[key] = {"kind": kinds[section], "site": SITE, "section": section,
+                             "source_id": source_id, "entries": entries or [], "error": err}
+                catalog[key] = {"section": section, "kind": kinds[section], "source_id": source_id,
+                                "fetched_at": y.now_iso()}
+                counters["fetched"] += 1
+                if err:
+                    counters["failed"] += 1
+                if counters["fetched"] % 100 == 0:
+                    log(f"fetched {counters['fetched']}")
+                if counters["fetched"] % CHECKPOINT_EVERY == 0:
+                    checkpoint()
+    finally:
+        checkpoint()
 
     # ids no longer listed on the site are kept (same policy as yuancang.py)
     if not args.limit:

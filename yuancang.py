@@ -425,22 +425,39 @@ def prune_invalid(pool):
     return removed
 
 
+CHUNK_RE = re.compile(r"^(book|sub)-([a-z0-9]+)-(\d+)\.json$")
+
+
+def rebuild_index():
+    """index.json is derived from the chunk files actually on disk.
+
+    Each site runs in its own process, so building the index from the files
+    (instead of incrementally editing the old index) means a process can
+    never drop another site's chunks from it.
+    """
+    index = {"book": [], "sub": []}
+    if os.path.isdir(WEB_DATA_DIR):
+        for name in sorted(os.listdir(WEB_DATA_DIR)):
+            m = CHUNK_RE.match(name)
+            if m:
+                index[m.group(1)].append({"site": m.group(2), "file": name})
+    save_json(os.path.join(WEB_DATA_DIR, "index.json"), index)
+    return index
+
+
 def write_web_chunks(valid):
     """Split each site's lists into <=CHUNK_MAX_BYTES chunks plus an index.
 
     index.json maps kind -> [{site, file}] so the viewer can group by site
-    and build /entry/<file>/<pos> links. Each site runs in its own process,
-    so only this site's files and index entries are rewritten.
+    and build /entry/<file>/<pos> links. Chunk names sort by site then part
+    number, so the index order is stable.
     """
     os.makedirs(WEB_DATA_DIR, exist_ok=True)
-    index_path = os.path.join(WEB_DATA_DIR, "index.json")
-    index = load_json(index_path, {"book": [], "sub": []})
     for site, kinds in valid.items():
         for old in os.listdir(WEB_DATA_DIR):
             if old.startswith(tuple(f"{k}-{site}-" for k in kinds)) and old.endswith(".json"):
                 os.remove(os.path.join(WEB_DATA_DIR, old))
         for kind, items in kinds.items():
-            index[kind] = [e for e in index[kind] if e.get("site") != site]
             chunks, cur, size = [], [], 0
             for it in items:
                 entry = it["entry"]
@@ -453,10 +470,8 @@ def write_web_chunks(valid):
             if cur:
                 chunks.append(cur)
             for n, chunk in enumerate(chunks):
-                name = f"{kind}-{site}-{n:02d}.json"
-                save_json(os.path.join(WEB_DATA_DIR, name), chunk)
-                index[kind].append({"site": site, "file": name})
-    save_json(index_path, index)
+                save_json(os.path.join(WEB_DATA_DIR, f"{kind}-{site}-{n:02d}.json"), chunk)
+    rebuild_index()
 
 
 def write_outputs(valid, suspects, invalid, counters, stats):

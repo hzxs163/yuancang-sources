@@ -1,10 +1,11 @@
 // Serves one entry as a Legado-importable JSON array:
-//   /entry/book-00.json/123  ->  [ <123rd entry of that chunk file> ]
+//   /entry/book-yck-00.json/123  ->  [ <123rd entry of that chunk file> ]
 // The viewer builds these links, so single-source import works without
 // downloading the whole list. Public on purpose: Legado cannot send the
 // site password. The data is public in the repository anyway.
 
-const CHUNK_RE = /^(book|sub)-\d{2}\.json$/;
+// chunk files are named <kind>-<site>-<part>.json
+const CHUNK_RE = /^(book|sub)-[a-z0-9]+-\d{2}\.json$/;
 
 export async function onRequestGet({ params, env, request }) {
   const chunk = String(params.chunk || "");
