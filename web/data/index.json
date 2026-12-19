@@ -1,1 +1,1 @@
-{"book": ["book-00.json", "book-01.json"], "sub": ["sub-00.json"]}
+{"book": [{"site": "yuancang", "file": "book-yuancang-00.json"}], "sub": [{"site": "yuancang", "file": "sub-yuancang-00.json"}]}

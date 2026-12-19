@@ -1,18 +1,24 @@
 # yuancang-sources
 
-定时抓取 [源仓 yuancang.cc](https://yuancang.cc) 上的**书源**（category 1）和**订阅源**（category 3），
-自动去重、校验后用 GitHub Actions 每日更新，产出可直接导入「阅读 / Legado」的 JSON 列表。
+定时抓取两个书源站点的**书源**和**订阅源**，自动去重、校验后用 GitHub Actions 每日更新，
+产出可直接导入「阅读 / Legado」的 JSON 列表：
+
+- [源仓 yuancang.cc](https://yuancang.cc)：`yuancang.py`，接口抓取（category 1 书源 / 3 订阅源）
+- [源仓库 yck2027.vip](https://www.yck2027.vip/yuedu/index/index.html)：`yck.py`，网页抓取（书源 / 书源合集 / 订阅源 / 订阅源合集）
+
+两个站点的结果分别去重、分别输出；同一个源在两个站都出现时会保留两份。
 
 ## 产出
 
 | 文件 | 内容 |
 | --- | --- |
-| `output/booksource.json` | 全部有效书源（Legado 书源导入格式） |
-| `output/subscribe.json` | 全部有效订阅源（Legado 订阅导入格式） |
+| `output/booksource-<site>.json` | 该站点的全部有效书源（Legado 书源导入格式） |
+| `output/subscribe-<site>.json` | 该站点的全部有效订阅源（Legado 订阅导入格式） |
 | `output/report.json` | 本次运行的统计、可疑/无效条目及原因 |
+| `web/data/` | 前端用的分块数据（每块 ≤20MiB，见下文） |
 
-在 Legado 里：书源 → 右上角 → 从网络导入，填
-`https://raw.githubusercontent.com/<user>/<repo>/main/output/booksource.json`（订阅源同理）。
+`<site>` 为 `yuancang` 或 `yck`。在 Legado 里：书源 → 右上角 → 从网络导入，填
+`https://raw.githubusercontent.com/<user>/<repo>/main/output/booksource-yuancang.json`（其余同理）。
 
 ## 处理流程
 
@@ -54,16 +60,21 @@ python yuancang.py --limit 50 --dry-run
 | `YUANCANG_ACCOUNT` / `YUANCANG_PASSWORD` | 账号密码，脚本会先登录再抓 |
 | `YUANCANG_TOKEN` | 已有的 access_token（优先于账号密码） |
 | `YUANCANG_BASE_URL` | 覆盖站点地址（默认 `https://yuancang.cc`） |
+| `YUANCANG_RATE_LIMIT` | 源仓每分钟请求上限（默认 90，站点限 100） |
+| `YCK_BASE_URL` | 覆盖源仓库地址（默认 `https://www.yck2027.vip`） |
+| `YCK_RATE_LIMIT` | 源仓库每分钟请求上限（默认 150） |
 
 ## 前端页面（CF Pages）
 
 `web/` 是一个纯静态页面（无构建步骤），用于浏览和批量导入：
 
-- 顶部一键导入全部（书源 / 订阅源），导入协议为 `yuedu://booksource/importonline?src=…` / `yuedu://rsssource/importonline?src=…`
-- 两个 tab：书源、订阅源，带条数
+- 顶部一键导入（书源 / 订阅源），导入协议为 `yuedu://booksource/importonline?src=…` / `yuedu://rsssource/importonline?src=…`，
+  地址是本站的合并接口 `/all/booksource.json`（可加 `?site=yck` 只导入某站）
+- 两个 tab：书源、订阅源，带条数；多站点时可按站点筛选
 - 搜索过滤（名称 / 地址 / 分组）
 - 勾选单个或「全选当前」，可复制选中地址或把选中条目下载成 Legado JSON
-- 数据直接读本仓库 `output/*.json` 的 raw 地址，页面本身不存数据
+- 单条「导入」走 `/entry/<分块>/<位置>`，返回只含该条源的 JSON 数组
+- 列表数据从本站同源的分块文件 `web/data/*.json` 读取（CDN 压缩 + 缓存），页面本身不存数据
 
 部署到 Cloudflare Pages：Workers & Pages → Create → Pages → Connect to Git，
 选本仓库，**Build output directory 填 `web`**（不需要 build command），之后每次 push 自动发布。
@@ -91,5 +102,5 @@ python -m http.server 8087
 
 ## 注意
 
-- 源仓上的源由用户上传，质量参差；本仓库只做结构和字段校验，不实际联网请求每个源指向的站点。
+- 两个站点上的源都由用户上传，质量参差；本仓库只做结构和字段校验，不实际联网请求每个源指向的站点。
 - `access_token` 有效期 2 小时、`refresh_token` 7 天，因此 Actions 每次运行都重新登录，而不是复用 token。

@@ -66,9 +66,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STATE_DIR = os.path.join(HERE, "state")
 CATALOG_PATH = os.path.join(STATE_DIR, "catalog.json")
 POOL_PATH = os.path.join(STATE_DIR, "pool.json")
+# Every repository site (yuancang.cc, yck2027.vip, ...) gets its own pair of
+# output files: <files_prefix>-<site>.json for book and subscription sources.
+SITE = "yuancang"
 OUT_DIR = os.path.join(HERE, "output")
-OUT_FILES = {"book": os.path.join(OUT_DIR, "booksource.json"),
-             "sub": os.path.join(OUT_DIR, "subscribe.json")}
+FILES_PREFIX = os.environ.get("YUANCANG_FILES_PREFIX", "booksource")
+
+
+def out_file(kind, site=SITE):
+    stem = FILES_PREFIX if kind == "book" else "subscribe"
+    return os.path.join(OUT_DIR, f"{stem}-{site}.json")
+
 
 # Chunky copies served from the Pages site itself (same origin, CDN-compressed).
 # Pages rejects files above 25 MiB, so each chunk stays below this cap.
@@ -324,9 +332,8 @@ def crawl(client, catalog, pool, limit, refresh, checkpoint):
         todo_by_id = {str(i["id"]): i for i in todo}
         done = 0
         with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as workers:
-            futures = [workers.submit(work, item) for item in todo]
-            for fut in concurrent.futures.as_completed(futures):
-                sid, entries, err = fut.result()
+            # map keeps listing order, so pool ids stay in a stable sequence
+            for sid, entries, err in workers.map(work, todo):
                 item = todo_by_id[sid]
                 pool[sid] = {"kind": kind, "entries": entries or [], "error": err}
                 catalog[sid] = {
@@ -356,43 +363,48 @@ def crawl(client, catalog, pool, limit, refresh, checkpoint):
 
 
 def dedupe_and_validate(pool, catalog):
-    """Pick one winner per entry key (most downloaded listing), then validate."""
-    groups = {}
+    """Pick one winner per entry key (most downloaded listing), then validate.
+
+    Runs separately per site so the same source listed on two sites stays
+    available from both.
+    """
+    per_site = {}
     for sid, rec in pool.items():
+        site = rec.get("site") or SITE
         kind = rec.get("kind") or catalog.get(sid, {}).get("kind")
         for entry in rec.get("entries") or []:
             key = entry_key(kind, entry)
             if key:
-                groups.setdefault(key, []).append((sid, kind, entry))
+                per_site.setdefault(site, {}).setdefault((kind, key), []).append((sid, entry))
 
-    merged = sum(len(c) - 1 for c in groups.values() if len(c) > 1)
-    winners = [max(c, key=lambda t: catalog.get(t[0], {}).get("download_count", 0))
-               for c in groups.values()]
-
-    valid = {"book": [], "sub": []}
-    suspects = {"book": [], "sub": []}
-    invalid = {"book": [], "sub": []}
-    seen_hash = {"book": set(), "sub": set()}
-    identical = 0
-    for sid, kind, entry in winners:
-        score, reasons = validate_entry(kind, entry)
-        h = content_hash(entry)
-        if score == 2 and h in seen_hash[kind]:
-            identical += 1
-            continue
-        seen_hash[kind].add(h)
-        item = {"source_id": sid, "name": entry.get(NAME_FIELD[kind]),
-                "entry": entry, "hash": h, "reasons": reasons}
-        (valid if score == 2 else suspects if score == 1 else invalid)[kind].append(item)
-
-    stats = {
-        "unique_entries": len(winners),
-        "cross_listing_duplicates_merged": merged,
-        "identical_entries_dropped": identical,
-        "valid": {label: len(valid[k]) for k, (_, label) in KINDS.items()},
-        "suspicious": {label: len(suspects[k]) for k, (_, label) in KINDS.items()},
-        "invalid": {label: len(invalid[k]) for k, (_, label) in KINDS.items()},
-    }
+    valid, suspects, invalid = {}, {}, {}
+    stats = {}
+    for site, groups in per_site.items():
+        merged = sum(len(c) - 1 for c in groups.values() if len(c) > 1)
+        seen_hash = {"book": set(), "sub": set()}
+        identical = 0
+        valid[site] = {"book": [], "sub": []}
+        suspects[site] = {"book": [], "sub": []}
+        invalid[site] = {"book": [], "sub": []}
+        for (kind, _), candidates in groups.items():
+            sid, entry = max(candidates, key=lambda t: catalog.get(t[0], {}).get("download_count", 0))
+            score, reasons = validate_entry(kind, entry)
+            h = content_hash(entry)
+            if score == 2 and h in seen_hash[kind]:
+                identical += 1
+                continue
+            seen_hash[kind].add(h)
+            item = {"source_id": sid, "name": entry.get(NAME_FIELD[kind]),
+                    "entry": entry, "hash": h, "reasons": reasons}
+            (valid if score == 2 else suspects if score == 1 else invalid)[site][kind].append(item)
+        stats[site] = {
+            "unique_entries": len(groups),
+            "cross_listing_duplicates_merged": merged,
+            "identical_entries_dropped": identical,
+            "valid": {label: len(valid[site][k]) for k, (_, label) in KINDS.items()},
+            "suspicious": {label: len(suspects[site][k]) for k, (_, label) in KINDS.items()},
+            "invalid": {label: len(invalid[site][k]) for k, (_, label) in KINDS.items()},
+        }
     return valid, suspects, invalid, stats
 
 
@@ -412,39 +424,46 @@ def prune_invalid(pool):
 
 
 def write_web_chunks(valid):
-    """Split each list into <=CHUNK_MAX_BYTES chunks plus an index for the viewer."""
+    """Split each site's lists into <=CHUNK_MAX_BYTES chunks plus an index.
+
+    index.json maps kind -> [{site, file}] so the viewer can group by site
+    and build /entry/<file>/<pos> links.
+    """
     os.makedirs(WEB_DATA_DIR, exist_ok=True)
-    index = {}
-    for kind, items in valid.items():
-        entries = [i["entry"] for i in items]
-        chunks, cur, size = [], [], 0
-        for entry in entries:
-            line = json.dumps(entry, ensure_ascii=False)
-            if cur and size + len(line.encode("utf-8")) > CHUNK_MAX_BYTES:
+    for old in os.listdir(WEB_DATA_DIR):
+        if old.endswith(".json") and old != "index.json":
+            os.remove(os.path.join(WEB_DATA_DIR, old))
+    index = {"book": [], "sub": []}
+    for site, kinds in valid.items():
+        for kind, items in kinds.items():
+            chunks, cur, size = [], [], 0
+            for it in items:
+                entry = it["entry"]
+                line = json.dumps(entry, ensure_ascii=False)
+                if cur and size + len(line.encode("utf-8")) > CHUNK_MAX_BYTES:
+                    chunks.append(cur)
+                    cur, size = [], 0
+                cur.append(entry)
+                size += len(line.encode("utf-8")) + 2
+            if cur:
                 chunks.append(cur)
-                cur, size = [], 0
-            cur.append(entry)
-            size += len(line.encode("utf-8")) + 2
-        if cur:
-            chunks.append(cur)
-        files = []
-        for n, chunk in enumerate(chunks):
-            name = f"{kind}-{n:02d}.json"
-            save_json(os.path.join(WEB_DATA_DIR, name), chunk)
-            files.append(name)
-        index[kind] = files
+            for n, chunk in enumerate(chunks):
+                name = f"{kind}-{site}-{n:02d}.json"
+                save_json(os.path.join(WEB_DATA_DIR, name), chunk)
+                index[kind].append({"site": site, "file": name})
     save_json(os.path.join(WEB_DATA_DIR, "index.json"), index)
 
 
 def write_outputs(valid, suspects, invalid, counters, stats):
     os.makedirs(OUT_DIR, exist_ok=True)
-    for kind, items in valid.items():
-        save_json(OUT_FILES[kind], [i["entry"] for i in items], indent=1)
+    for site, kinds in valid.items():
+        for kind, items in kinds.items():
+            save_json(out_file(kind, site), [i["entry"] for i in items], indent=1)
     write_web_chunks(valid)
 
-    def brief(items):
-        return [{"source_id": i["source_id"], "name": i["name"], "reasons": i["reasons"]}
-                for items_ in items.values() for i in items_]
+    def brief(by_site):
+        return [{"site": site, "source_id": i["source_id"], "name": i["name"], "reasons": i["reasons"]}
+                for site, items in by_site.items() for items_ in items.values() for i in items_]
 
     report = {
         "generated_at": now_iso(),

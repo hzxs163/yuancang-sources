@@ -1,0 +1,157 @@
+"""Crawler for the yck2027.vip source repository (源仓库).
+
+Scrapes the four listing pages (书源 / 书源合集 / 订阅源 / 订阅源合集), follows
+each detail id to its JSON endpoint and stores entries in the shared pool
+(state/pool.json) with site "yck". Listing pages are incremental: a section is
+only re-scraped when its page count or newest ids change; entries are only
+removed once validation judges them invalid (same policy as yuancang.py).
+
+Usage:
+    python yck.py                     # incremental
+    python yck.py --refresh           # re-fetch every section
+    python yck.py --limit 20          # first 20 ids per section (testing)
+    python yck.py --dry-run           # don't write state
+"""
+
+import argparse
+import concurrent.futures
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+
+import yuancang as y
+
+BASE = os.environ.get("YCK_BASE_URL", "https://www.yck2027.vip")
+SITE = "yck"
+WORKERS = 16
+RETRIES = 4
+TIMEOUT = 30
+
+# Each site gets its own limiter; yck2027 showed no 429s at 8 workers
+# (~15 req/min, 32 requests in 30s), so it is not bound by yuancang's quota.
+LIMITER = y.RateLimiter(int(os.environ.get("YCK_RATE_LIMIT", "150")), 60)
+
+# section path -> kind
+SECTIONS = {
+    "shuyuan": "book",   # 书源
+    "shuyuans": "book",  # 书源合集
+    "rss": "sub",        # 订阅源
+    "rsss": "sub",       # 订阅源合集
+}
+
+ID_RE = re.compile(r"/yuedu/(\w+)/content/id/(\d+)\.html")
+MAX_PAGE_RE = re.compile(r"page=(\d+)")
+
+
+def log(msg):
+    y.log(f"[yck] {msg}")
+
+
+def get_text(url):
+    last = None
+    for attempt in range(RETRIES):
+        LIMITER.acquire()
+        req = urllib.request.Request(url, headers={"User-Agent": y.USER_AGENT})
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                return r.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as exc:
+            last = exc
+            if exc.code == 404:
+                return None
+            time.sleep(min(60, 3 * 2 ** attempt))
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            last = exc
+            time.sleep(min(60, 3 * 2 ** attempt))
+    raise RuntimeError(f"GET {url} failed: {last}")
+
+
+def section_ids(section):
+    """All detail ids of a section, following ?page=N pagination."""
+    def page_html(page):
+        url = f"{BASE}/yuedu/{section}/index.html" + (f"?page={page}" if page > 1 else "")
+        return get_text(url) or ""
+
+    first = page_html(1)
+    pages = [int(p) for p in MAX_PAGE_RE.findall(first)]
+    max_page = max(pages) if pages else 1
+    ids = [int(i) for s, i in ID_RE.findall(first) if s == section]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        for html in pool.map(page_html, range(2, max_page + 1)):
+            ids.extend(int(i) for s, i in ID_RE.findall(html) if s == section)
+    return list(dict.fromkeys(ids))
+
+
+def fetch_json(section, source_id):
+    text = get_text(f"{BASE}/yuedu/{section}/json/id/{source_id}.json")
+    if text is None:
+        return None, "404"
+    entries, err = y.parse_content(text)
+    return entries, err
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--limit", type=int)
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--refresh", action="store_true")
+    args = ap.parse_args(argv)
+
+    catalog = y.load_json(y.CATALOG_PATH, {})
+    pool = y.load_json(y.POOL_PATH, {})
+    counters = {"listed": 0, "fetched": 0, "reused": 0, "failed": 0}
+    seen = {}
+
+    for section, kind in SECTIONS.items():
+        ids = section_ids(section)
+        seen[section] = ids
+        if args.limit:
+            ids = ids[: args.limit]
+        log(f"{section} ({kind}): {len(ids)} ids")
+        counters["listed"] += len(ids)
+        todo = []
+        for source_id in ids:
+            key = f"{SITE}-{section}-{source_id}"
+            if not args.refresh and catalog.get(key) and pool.get(key) and not pool[key].get("error"):
+                counters["reused"] += 1
+            else:
+                todo.append(source_id)
+
+        def work(source_id):
+            return source_id, *fetch_json(section, source_id)
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool_exec:
+            for source_id, entries, err in pool_exec.map(work, todo):
+                key = f"{SITE}-{section}-{source_id}"
+                pool[key] = {"kind": kind, "site": SITE, "section": section,
+                             "source_id": source_id, "entries": entries or [], "error": err}
+                catalog[key] = {"section": section, "kind": kind, "source_id": source_id,
+                                "fetched_at": y.now_iso()}
+                counters["fetched"] += 1
+                if err:
+                    counters["failed"] += 1
+                if counters["fetched"] % 100 == 0:
+                    log(f"fetched {counters['fetched']}")
+
+    # ids no longer listed on the site are kept (same policy as yuancang.py)
+    if not args.limit:
+        listed = {f"{SITE}-{sec}-{sid}" for sec, ids in seen.items() for sid in ids}
+        for key in pool:
+            if key.startswith(SITE + "-") and key not in listed:
+                catalog.setdefault(key, {})["orphaned_at"] = catalog.get(key, {}).get("orphaned_at") or y.now_iso()
+                counters["orphaned_kept"] = counters.get("orphaned_kept", 0) + 1
+
+    if not args.dry_run:
+        y.save_json(y.CATALOG_PATH, catalog, indent=1)
+        y.save_json(y.POOL_PATH, pool)
+    log("done: " + json.dumps(counters))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

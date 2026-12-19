@@ -17353,15 +17353,15 @@
   "updated_at": "2026-12-15T02:31:03Z"
  },
  "13045": {
-  "download_count": 223,
-  "fetched_at": "2026-12-19T02:31:52Z",
+  "download_count": 228,
+  "fetched_at": "2026-12-19T05:02:15Z",
   "kind": "book",
   "name": "文库8（修复版）",
   "updated_at": "2026-12-17T02:30:12Z"
  },
  "13046": {
-  "download_count": 244,
-  "fetched_at": "2026-12-19T02:31:52Z",
+  "download_count": 252,
+  "fetched_at": "2026-12-19T05:02:49Z",
   "kind": "book",
   "name": "迷弟小说",
   "updated_at": "2026-12-17T02:30:16Z"
@@ -17402,29 +17402,29 @@
   "updated_at": "2026-12-17T02:30:53Z"
  },
  "13051": {
-  "download_count": 64,
-  "fetched_at": "2026-12-19T03:45:53Z",
+  "download_count": 67,
+  "fetched_at": "2026-12-19T05:02:54Z",
   "kind": "sub",
   "name": "中文说唱地图",
   "updated_at": "2026-12-17T02:30:53Z"
  },
  "13052": {
-  "download_count": 72,
-  "fetched_at": "2026-12-19T03:45:53Z",
+  "download_count": 75,
+  "fetched_at": "2026-12-19T05:02:53Z",
   "kind": "sub",
   "name": "大麦",
   "updated_at": "2026-12-17T02:30:53Z"
  },
  "13053": {
-  "download_count": 88,
-  "fetched_at": "2026-12-19T03:45:53Z",
+  "download_count": 91,
+  "fetched_at": "2026-12-19T05:02:55Z",
   "kind": "sub",
   "name": "音乐播放器",
   "updated_at": "2026-12-17T02:30:53Z"
  },
  "13054": {
-  "download_count": 204,
-  "fetched_at": "2026-12-19T02:31:52Z",
+  "download_count": 216,
+  "fetched_at": "2026-12-19T05:02:15Z",
   "kind": "book",
   "name": "漫蛙漫画API🔞",
   "updated_at": "2026-12-18T02:30:21Z"
@@ -50475,5 +50475,77 @@
   "kind": "book",
   "name": "舞若小说/4020电子书",
   "updated_at": "2026-12-07T02:31:59Z"
+ },
+ "yck-rss-193": {
+  "fetched_at": "2026-12-19T04:58:44Z",
+  "kind": "sub",
+  "section": "rss",
+  "source_id": 193
+ },
+ "yck-rss-616": {
+  "fetched_at": "2026-12-19T04:58:44Z",
+  "kind": "sub",
+  "section": "rss",
+  "source_id": 616
+ },
+ "yck-rss-959": {
+  "fetched_at": "2026-12-19T04:58:44Z",
+  "kind": "sub",
+  "section": "rss",
+  "source_id": 959
+ },
+ "yck-rsss-221": {
+  "fetched_at": "2026-12-19T04:59:23Z",
+  "kind": "sub",
+  "section": "rsss",
+  "source_id": 221
+ },
+ "yck-rsss-224": {
+  "fetched_at": "2026-12-19T04:58:49Z",
+  "kind": "sub",
+  "section": "rsss",
+  "source_id": 224
+ },
+ "yck-rsss-225": {
+  "fetched_at": "2026-12-19T04:58:49Z",
+  "kind": "sub",
+  "section": "rsss",
+  "source_id": 225
+ },
+ "yck-shuyuan-8412": {
+  "fetched_at": "2026-12-19T04:56:40Z",
+  "kind": "book",
+  "section": "shuyuan",
+  "source_id": 8412
+ },
+ "yck-shuyuan-8480": {
+  "fetched_at": "2026-12-19T04:56:40Z",
+  "kind": "book",
+  "section": "shuyuan",
+  "source_id": 8480
+ },
+ "yck-shuyuan-8481": {
+  "fetched_at": "2026-12-19T04:56:40Z",
+  "kind": "book",
+  "section": "shuyuan",
+  "source_id": 8481
+ },
+ "yck-shuyuans-1367": {
+  "fetched_at": "2026-12-19T04:58:36Z",
+  "kind": "book",
+  "section": "shuyuans",
+  "source_id": 1367
+ },
+ "yck-shuyuans-1368": {
+  "fetched_at": "2026-12-19T04:58:14Z",
+  "kind": "book",
+  "section": "shuyuans",
+  "source_id": 1368
+ },
+ "yck-shuyuans-1369": {
+  "fetched_at": "2026-12-19T04:58:14Z",
+  "kind": "book",
+  "section": "shuyuans",
+  "source_id": 1369
  }
 }

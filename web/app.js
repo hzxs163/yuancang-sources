@@ -24,9 +24,12 @@ const KINDS = {
   },
 };
 
+const SITE_LABELS = { yuancang: "源仓", yck: "源仓库" };
+
 const PAGE = 60;
 const state = {
   tab: "book",
+  site: "all",
   index: null,
   data: { book: [], sub: [] },
   filtered: [],
@@ -42,7 +45,9 @@ const $ = (id) => document.getElementById(id);
 const listEl = $("list");
 
 function dataUrl(kind) {
-  return `https://raw.githubusercontent.com/hzxs163/yuancang-sources/main/output/${KINDS[kind].file}`;
+  // merged import endpoint; follows the site filter when one is active
+  const extra = state.site !== "all" ? `?site=${encodeURIComponent(state.site)}` : "";
+  return `${location.origin}/all/${KINDS[kind].file}${extra}`;
 }
 
 function fmtBytes(n) {
@@ -106,7 +111,8 @@ async function load(kind) {
     const files = index[kind] || [];
     const items = [];
     for (let n = 0; n < files.length; n++) {
-      const chunk = await fetchJson(`${WEB_DATA}/${files[n]}`, (got, total) => {
+      const { site, file } = files[n];
+      const chunk = await fetchJson(`${WEB_DATA}/${file}`, (got, total) => {
         state.progress[kind] = `${n + 1}/${files.length} 块` +
           (total ? ` ${fmtBytes(got)} / ${fmtBytes(total)}` : "");
         // repaint at most a few times per second while downloading
@@ -116,10 +122,11 @@ async function load(kind) {
         }
       });
       if (Array.isArray(chunk)) {
-        chunk.forEach((entry, pos) => items.push({ entry, chunk: files[n], pos }));
+        chunk.forEach((entry, pos) => items.push({ entry, chunk: file, pos, site }));
       }
     }
     state.data[kind] = items;
+    renderSiteFilter();
   } catch (err) {
     state.error[kind] = String((err && err.message) || err);
   } finally {
@@ -151,10 +158,34 @@ function itemId(kind, entry, index) {
   return `${kind}:${entry[KINDS[kind].url] || ""}|${entry[KINDS[kind].name] || ""}|${index}`;
 }
 
+function renderSiteFilter() {
+  const wrap = $("site-filter");
+  const sites = [...new Set(state.data[state.tab].map((r) => r.site))];
+  wrap.hidden = sites.length < 2;
+  wrap.replaceChildren();
+  if (sites.length < 2) return;
+  const options = [["all", "全部站点"], ...sites.map((s) => [s, SITE_LABELS[s] || s])];
+  for (const [value, label] of options) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip-btn" + (state.site === value ? " active" : "");
+    b.textContent = label;
+    b.addEventListener("click", () => {
+      state.site = value;
+      renderSiteFilter();
+      applyFilter();
+      updateImportCard();
+    });
+    wrap.append(b);
+  }
+}
+
 function applyFilter() {
   const k = KINDS[state.tab];
   const q = state.query.trim().toLowerCase();
-  state.filtered = state.data[state.tab].map((rec, index) => ({ item: rec.entry, rec, index })).filter(({ item }) => {
+  state.filtered = state.data[state.tab].map((rec, index) => ({ item: rec.entry, rec, index }))
+    .filter(({ rec }) => state.site === "all" || rec.site === state.site)
+    .filter(({ item }) => {
     if (!q) return true;
     const hay = [item[k.name], item[k.url], item[k.group]].filter(Boolean).join("\n").toLowerCase();
     return hay.includes(q);
@@ -292,13 +323,19 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
 }
 
+function updateImportCard() {
+  const k = KINDS[state.tab];
+  const site = state.site !== "all" ? `（${SITE_LABELS[state.site] || state.site}）` : "";
+  $("import-title").textContent = `一键导入${state.site === "all" ? "全部" : ""}${k.label}${site}`;
+  $("import-url").textContent = dataUrl(state.tab);
+  $("import-link").href = k.scheme + encodeURIComponent(dataUrl(state.tab));
+}
+
 function switchTab(tab) {
   state.tab = tab;
+  state.site = "all";
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === tab));
-  const k = KINDS[tab];
-  $("import-title").textContent = `一键导入全部${k.label}`;
-  $("import-url").textContent = dataUrl(tab);
-  $("import-link").href = k.scheme + encodeURIComponent(dataUrl(tab));
+  updateImportCard();
   renderStatus();
   applyFilter();
   load(tab);

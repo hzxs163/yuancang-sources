@@ -38,6 +38,16 @@ jobs:
           key: yuancang-pool-${{ github.run_id }}
           restore-keys: yuancang-pool-
 
+      # Both sites share state/pool.json. yuancang.py also writes output/ and
+      # web/data chunks for every site in the pool, so it runs last.
+      - name: Crawl yck2027.vip
+        run: |
+          if [ "${{ inputs.refresh }}" = "true" ]; then
+            python yck.py --refresh
+          else
+            python yck.py
+          fi
+
       - name: Crawl yuancang.cc
         env:
           YUANCANG_ACCOUNT: ${{ secrets.YUANCANG_ACCOUNT }}
