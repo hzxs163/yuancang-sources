@@ -51,6 +51,25 @@ python yuancang.py --limit 50 --dry-run
 | `YUANCANG_TOKEN` | 已有的 access_token（优先于账号密码） |
 | `YUANCANG_BASE_URL` | 覆盖站点地址（默认 `https://yuancang.cc`） |
 
+## 前端页面（CF Pages）
+
+`web/` 是一个纯静态页面（无构建步骤），用于浏览和批量导入：
+
+- 顶部一键导入全部（书源 / 订阅源），导入协议为 `yuedu://booksource/importonline?src=…` / `yuedu://rsssource/importonline?src=…`
+- 两个 tab：书源、订阅源，带条数
+- 搜索过滤（名称 / 地址 / 分组）
+- 勾选单个或「全选当前」，可复制选中地址或把选中条目下载成 Legado JSON
+- 数据直接读本仓库 `output/*.json` 的 raw 地址，页面本身不存数据
+
+部署到 Cloudflare Pages：Workers & Pages → Create → Pages → Connect to Git，
+选本仓库，**Build output directory 填 `web`**（不需要 build command），之后每次 push 自动发布。
+也可以本地预览：
+
+```bash
+python -m http.server 8087
+# open http://127.0.0.1:8087/web/
+```
+
 ## GitHub Actions
 
 [`update.yml`](.github/workflows/update.yml) 每天 02:30（北京时间）运行，也可以手动 `workflow_dispatch`。

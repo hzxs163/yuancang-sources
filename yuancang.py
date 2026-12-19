@@ -22,6 +22,7 @@ import os
 import random
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -40,9 +41,14 @@ URL_FIELD = {"book": "bookSourceUrl", "sub": "sourceUrl"}
 STATUS_FIELD = {"book": "bookSourceStatus", "sub": "sourceStatus"}
 
 PAGE_SIZE = 100
-WORKERS = 6
-RETRIES = 4
+WORKERS = 4
+RETRIES = 6
 TIMEOUT = 30
+
+# The site allows 100 requests per 60s window (X-Ratelimit-Limit) and answers
+# 429 with Retry-After once exhausted, so all requests share one limiter.
+RATE_LIMIT = int(os.environ.get("YUANCANG_RATE_LIMIT", "90"))
+RATE_WINDOW = 60
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(HERE, "output")
@@ -116,7 +122,39 @@ def parse_content(content):
     return [e for e in data if isinstance(e, dict)], None
 
 
+class RateLimiter:
+    """Sliding-window limiter shared by every request of the crawl."""
+
+    def __init__(self, limit, window):
+        self.limit = limit
+        self.window = window
+        self.stamps = []
+        self.lock = threading.Lock()
+        self.paused_until = 0.0
+
+    def acquire(self):
+        while True:
+            with self.lock:
+                now = time.monotonic()
+                if now >= self.paused_until:
+                    cutoff = now - self.window
+                    self.stamps = [t for t in self.stamps if t > cutoff]
+                    if len(self.stamps) < self.limit:
+                        self.stamps.append(now)
+                        return
+                    wait = self.stamps[0] - cutoff
+                else:
+                    wait = self.paused_until - now
+            time.sleep(max(0.05, min(wait, 5)) + random.random() * 0.05)
+
+    def pause(self, seconds):
+        with self.lock:
+            self.paused_until = max(self.paused_until, time.monotonic() + seconds)
+
+
 class Client:
+    limiter = RateLimiter(RATE_LIMIT, RATE_WINDOW)
+
     def __init__(self):
         self.token = os.environ.get("YUANCANG_TOKEN")
         self.account = os.environ.get("YUANCANG_ACCOUNT")
@@ -131,6 +169,7 @@ class Client:
             "password": self.password,
             "remember_me": False,
         }).encode()
+        self.limiter.acquire()
         req = urllib.request.Request(
             API + "/auth/login", data=body, method="POST",
             headers={"Content-Type": "application/json", "User-Agent": USER_AGENT},
@@ -150,6 +189,7 @@ class Client:
             url += "?" + urllib.parse.urlencode(params)
         last = None
         for attempt in range(RETRIES):
+            self.limiter.acquire()
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             if self.token:
                 req.add_header("Cookie", f"access_token={self.token}; logged_in=1")
@@ -160,6 +200,10 @@ class Client:
                 last = exc
                 if exc.code == 404:
                     raise
+                if exc.code == 429:
+                    retry = int(exc.headers.get("Retry-After") or 60)
+                    self.limiter.pause(retry + 1)
+                    continue
                 time.sleep(min(60, 3 * 2 ** attempt) + random.random())
             except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
                 last = exc

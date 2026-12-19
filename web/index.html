@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>源仓书源合集</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>源仓书源合集</h1>
+    <p class="sub" id="updated">每日自动更新</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="import-card">
+    <div class="import-text">
+      <strong id="import-title">一键导入全部书源</strong>
+      <code id="import-url">…</code>
+    </div>
+    <div class="import-actions">
+      <a id="import-link" class="btn primary" href="#">打开阅读导入</a>
+      <button id="import-copy" class="btn" type="button">复制地址</button>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button data-tab="book" class="tab active" role="tab">书源 <span class="count" id="count-book"></span></button>
+    <button data-tab="sub" class="tab" role="tab">订阅源 <span class="count" id="count-sub"></span></button>
+  </nav>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="搜索名称、地址或分组…" autocomplete="off">
+    <label class="check-all"><input type="checkbox" id="select-filtered"> 全选当前</label>
+  </div>
+
+  <div class="batchbar" id="batchbar" hidden>
+    <span id="selected-count">已选 0 条</span>
+    <div class="batch-actions">
+      <button class="btn" id="copy-selected" type="button">复制选中</button>
+      <button class="btn" id="download-selected" type="button">下载选中</button>
+      <button class="btn ghost" id="clear-selected" type="button">清除</button>
+    </div>
+  </div>
+
+  <ul class="list" id="list"></ul>
+  <div id="sentinel" class="sentinel"></div>
+  <p class="empty" id="empty" hidden>没有匹配的条目</p>
+  <p class="empty error" id="error" hidden></p>
+
+  <footer>
+    <p>数据来源 <a href="https://yuancang.cc" target="_blank" rel="noreferrer">源仓 yuancang.cc</a> · 由 GitHub Actions 每日自动抓取、去重、校验</p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
