@@ -5,6 +5,11 @@ on:
     # daily at 18:30 UTC (02:30 Beijing time), off the top of the hour to avoid load spikes
     - cron: "30 18 * * *"
   workflow_dispatch:
+    inputs:
+      refresh:
+        description: "Ignore state and re-fetch every listing (full crawl)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -24,17 +29,38 @@ jobs:
         with:
           python-version: "3.12"
 
+      # The parsed entry pool is large, so it lives in the Actions cache
+      # instead of git. A cache miss simply means one full crawl.
+      - name: Restore entry pool
+        uses: actions/cache/restore@v4
+        with:
+          path: state/pool.json
+          key: yuancang-pool-${{ github.run_id }}
+          restore-keys: yuancang-pool-
+
       - name: Crawl yuancang.cc
         env:
           YUANCANG_ACCOUNT: ${{ secrets.YUANCANG_ACCOUNT }}
           YUANCANG_PASSWORD: ${{ secrets.YUANCANG_PASSWORD }}
-        run: python yuancang.py
+        run: |
+          if [ "${{ inputs.refresh }}" = "true" ]; then
+            python yuancang.py --refresh
+          else
+            python yuancang.py
+          fi
+
+      - name: Save entry pool
+        if: hashFiles('state/pool.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: state/pool.json
+          key: yuancang-pool-${{ github.run_id }}
 
       - name: Commit updated sources
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add output/
+          git add output/ state/catalog.json
           if git diff --cached --quiet; then
             echo "no changes"
           else

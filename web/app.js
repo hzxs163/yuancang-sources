@@ -91,12 +91,19 @@ function renderMore() {
 
     const body = document.createElement("div");
     body.className = "item-body";
+    const openLink = document.createElement("a");
+    openLink.className = "item-open";
+    openLink.href = item[k.url] || "#";
+    openLink.target = "_blank";
+    openLink.rel = "noreferrer noopener";
+    if (!item[k.url]) openLink.addEventListener("click", (ev) => ev.preventDefault());
     const name = document.createElement("div");
     name.className = "item-name";
     name.textContent = item[k.name] || "(未命名)";
     const url = document.createElement("div");
     url.className = "item-url";
     url.textContent = item[k.url] || "";
+    openLink.append(name, url);
     const chips = document.createElement("div");
     chips.className = "chips";
     for (const tag of String(item[k.group] || "").split(/[,，]/).map((s) => s.trim()).filter(Boolean).slice(0, 4)) {
@@ -105,7 +112,7 @@ function renderMore() {
       c.textContent = tag;
       chips.append(c);
     }
-    body.append(name, url, chips);
+    body.append(openLink, chips);
 
     const actions = document.createElement("div");
     actions.className = "item-actions";

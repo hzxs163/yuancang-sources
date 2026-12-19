@@ -17,14 +17,18 @@
 ## 处理流程
 
 1. **抓取列表**：`GET /api/v1/sources?category_id=1|3`（每页 100，翻到 `total` 为止）
-2. **抓取内容**：`GET /api/v1/sources/{id}/content`，每条内容是一个 Legado 源 JSON 数组，一个文件可能含多条源
+2. **增量抓取内容**：`GET /api/v1/sources/{id}/content`，每条内容是一个 Legado 源 JSON 数组，一个文件可能含多条源
+   - `state/catalog.json`（提交进仓库）记录每个条目的 `updated_at`，`state/pool.json`（放 Actions 缓存）保存解析结果
+   - 只重新拉取新出现的、`updated_at` 变化或上次失败的条目；从源仓下架的条目继续保留，不再请求
+   - 缓存缺失时自动全量抓取；`--refresh` 或 Actions 手动触发的 refresh 选项可强制全量
 3. **去重**：
    - 跨条目的相同源（`类型|url|名称` 相同）只保留下载量最高的那一个
    - 完全相同（规范化 JSON 哈希一致）的条目再去一遍
 4. **校验**：
    - 无效（丢弃）：缺少 url/名称、url 不是 http(s)、状态为失效、书源没有 search/explore 规则
    - 可疑（不输出，只记录到 report）：有 url 和名称但缺少搜索或发现地址等
-5. 写出合并列表，并在 Actions 里提交回仓库
+   - 判定无效的条目会同时从条目池里清掉，这是唯一会删除条目的情况
+5. 写出合并列表，并在 Actions 里提交 `output/` 和 `state/catalog.json` 回仓库
 
 ## 本地运行
 

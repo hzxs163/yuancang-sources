@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .secrets/
 crawl.log
+# entry pool lives in the Actions cache, only the small catalog is committed
+state/pool.json

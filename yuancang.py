@@ -4,9 +4,16 @@ Pulls every 书源 (book source, category 1) and 订阅源 (subscription source,
 category 3) from yuancang.cc, de-duplicates them, checks that each entry is a
 valid Legado source and writes combined Legado-importable JSON lists.
 
+Runs incrementally: state/catalog.json (committed) tracks each listing's
+updated_at, state/pool.json (kept in the CI cache) holds the parsed entries.
+Only new or changed listings are downloaded; listings that disappear from the
+site are kept, and entries are only dropped once validation judges them
+invalid. A missing pool falls back to a full crawl.
+
 Usage:
-    python yuancang.py                    # full crawl
-    python yuancang.py --limit 50         # only first 50 entries per category
+    python yuancang.py                    # incremental crawl
+    python yuancang.py --refresh          # ignore state, re-fetch everything
+    python yuancang.py --limit 50         # only first 50 listings per category
     python yuancang.py --dry-run          # fetch but don't write outputs
 
 Credentials (optional, read from env):
@@ -35,6 +42,7 @@ USER_AGENT = "yuancang-crawler/1.0 (+https://github.com/hzxs163/yuancang-sources
 
 # category id on yuancang.cc -> (kind, output label)
 CATEGORIES = {1: ("book", "书源"), 3: ("sub", "订阅源")}
+KINDS = {"book": (1, "书源"), "sub": (3, "订阅源")}
 
 NAME_FIELD = {"book": "bookSourceName", "sub": "sourceName"}
 URL_FIELD = {"book": "bookSourceUrl", "sub": "sourceUrl"}
@@ -51,6 +59,9 @@ RATE_LIMIT = int(os.environ.get("YUANCANG_RATE_LIMIT", "90"))
 RATE_WINDOW = 60
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+STATE_DIR = os.path.join(HERE, "state")
+CATALOG_PATH = os.path.join(STATE_DIR, "catalog.json")
+POOL_PATH = os.path.join(STATE_DIR, "pool.json")
 OUT_DIR = os.path.join(HERE, "output")
 OUT_FILES = {"book": os.path.join(OUT_DIR, "booksource.json"),
              "sub": os.path.join(OUT_DIR, "subscribe.json")}
@@ -61,6 +72,10 @@ BAD_STATUS = {"失效", "已失效", "invalid", "disabled", "error"}
 
 def log(msg):
     print(f"[{datetime.now(timezone.utc).strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+def now_iso():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def entry_key(kind, entry):
@@ -233,72 +248,128 @@ class Client:
         return (payload.get("data") or {}).get("content")
 
 
-def fetch_all(client, limit):
-    records = {}
+def load_json(path, default):
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    return default
+
+
+def save_json(path, data, indent=None):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=indent, sort_keys=indent is not None)
+    os.replace(tmp, path)
+
+
+def needs_fetch(meta, record, item, refresh):
+    if refresh or not meta or not record:
+        return True
+    if meta.get("updated_at") != item.get("updated_at"):
+        return True
+    if record.get("error"):
+        return True
+    return False
+
+
+def crawl(client, catalog, pool, limit, refresh):
+    """Refresh catalog and pool from the live listing; returns run counters."""
+    counters = {"listed": 0, "fetched": 0, "reused": 0, "failed": 0,
+                "orphaned_kept": 0, "full_refresh": False}
+    seen = set()
+    if not pool:
+        counters["full_refresh"] = True
+
     for cat_id, (kind, label) in CATEGORIES.items():
         listing, total = client.list_sources(cat_id)
         if limit:
             listing = listing[:limit]
         log(f"{label}: {len(listing)} of {total} listed")
+        seen.update(str(i["id"]) for i in listing)
+
+        todo = []
+        for item in listing:
+            sid = str(item["id"])
+            meta, record = catalog.get(sid), pool.get(sid)
+            if needs_fetch(meta, record, item, refresh or counters["full_refresh"]):
+                todo.append(item)
+            else:
+                counters["reused"] += 1
+                meta.pop("orphaned_at", None)
+        log(f"{label}: {len(todo)} to fetch, {len(listing) - len(todo)} unchanged")
 
         def work(item):
-            content = client.source_content(item["id"])
-            entries, err = parse_content(content or "")
-            return item, entries, err
+            sid = str(item["id"])
+            try:
+                content = client.source_content(sid)
+                entries, err = parse_content(content or "")
+                return sid, entries, err
+            except Exception as exc:  # network/API failure, retried next run
+                return sid, None, f"fetch failed: {exc}"
 
+        todo_by_id = {str(i["id"]): i for i in todo}
         done = 0
-        with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool:
-            futures = [pool.submit(work, item) for item in listing]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as workers:
+            futures = [workers.submit(work, item) for item in todo]
             for fut in concurrent.futures.as_completed(futures):
-                item, entries, err = fut.result()
-                records[item["id"]] = {
-                    "id": item["id"],
+                sid, entries, err = fut.result()
+                item = todo_by_id[sid]
+                pool[sid] = {"kind": kind, "entries": entries or [], "error": err}
+                catalog[sid] = {
+                    "updated_at": item.get("updated_at"),
                     "kind": kind,
                     "name": item.get("name"),
-                    "username": item.get("username"),
-                    "updated_at": item.get("updated_at"),
                     "download_count": item.get("download_count") or 0,
-                    "entries": entries,
-                    "error": err,
+                    "fetched_at": now_iso(),
                 }
+                counters["fetched"] += 1
+                if err:
+                    counters["failed"] += 1
                 done += 1
-                if done % 100 == 0 or done == len(listing):
-                    log(f"{label}: fetched {done}/{len(listing)}")
-    return records
+                if done % 100 == 0 or done == len(todo):
+                    log(f"{label}: fetched {done}/{len(todo)}")
+
+    if not limit:  # a partial listing cannot tell what was removed from the site
+        for sid in pool:
+            if sid not in seen:
+                catalog.setdefault(sid, {})["orphaned_at"] = catalog.get(sid, {}).get("orphaned_at") or now_iso()
+                counters["orphaned_kept"] += 1
+    counters["listed"] = len(seen)
+    return counters
 
 
-def dedupe_and_validate(records):
+def dedupe_and_validate(pool, catalog):
     """Pick one winner per entry key (most downloaded listing), then validate."""
     groups = {}
-    for rec in records.values():
-        for entry in rec["entries"] or []:
-            key = entry_key(rec["kind"], entry)
+    for sid, rec in pool.items():
+        kind = rec.get("kind") or catalog.get(sid, {}).get("kind")
+        for entry in rec.get("entries") or []:
+            key = entry_key(kind, entry)
             if key:
-                groups.setdefault(key, []).append((rec, entry))
+                groups.setdefault(key, []).append((sid, kind, entry))
 
     merged = sum(len(c) - 1 for c in groups.values() if len(c) > 1)
-    winners = [max(c, key=lambda rc: rc[0]["download_count"]) for c in groups.values()]
+    winners = [max(c, key=lambda t: catalog.get(t[0], {}).get("download_count", 0))
+               for c in groups.values()]
 
     valid = {"book": [], "sub": []}
     suspects = {"book": [], "sub": []}
     invalid = {"book": [], "sub": []}
     seen_hash = {"book": set(), "sub": set()}
     identical = 0
-    for rec, entry in winners:
-        kind = rec["kind"]
+    for sid, kind, entry in winners:
         score, reasons = validate_entry(kind, entry)
         h = content_hash(entry)
         if score == 2 and h in seen_hash[kind]:
             identical += 1
             continue
         seen_hash[kind].add(h)
-        item = {"source_id": rec["id"], "name": entry.get(NAME_FIELD[kind]),
+        item = {"source_id": sid, "name": entry.get(NAME_FIELD[kind]),
                 "entry": entry, "hash": h, "reasons": reasons}
         (valid if score == 2 else suspects if score == 1 else invalid)[kind].append(item)
 
     stats = {
-        "listings_fetched": len(records),
-        "listings_with_errors": sum(1 for r in records.values() if r["error"]),
         "unique_entries": len(winners),
         "cross_listing_duplicates_merged": merged,
         "identical_entries_dropped": identical,
@@ -309,46 +380,67 @@ def dedupe_and_validate(records):
     return valid, suspects, invalid, stats
 
 
-def write_outputs(valid, suspects, invalid, records, stats):
+def prune_invalid(pool):
+    """Drop entries that validation judges invalid; that is the only deletion."""
+    removed = 0
+    for rec in pool.values():
+        kind = rec.get("kind")
+        kept = []
+        for entry in rec.get("entries") or []:
+            if validate_entry(kind, entry)[0] == 0:
+                removed += 1
+            else:
+                kept.append(entry)
+        rec["entries"] = kept
+    return removed
+
+
+def write_outputs(valid, suspects, invalid, counters, stats):
     os.makedirs(OUT_DIR, exist_ok=True)
     for kind, items in valid.items():
-        with open(OUT_FILES[kind], "w", encoding="utf-8") as f:
-            json.dump([i["entry"] for i in items], f, ensure_ascii=False, indent=1)
+        save_json(OUT_FILES[kind], [i["entry"] for i in items], indent=1)
 
     def brief(items):
         return [{"source_id": i["source_id"], "name": i["name"], "reasons": i["reasons"]}
                 for items_ in items.values() for i in items_]
 
     report = {
-        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_at": now_iso(),
+        "run": counters,
         "stats": stats,
         "suspicious": brief(suspects),
         "invalid": brief(invalid),
-        "fetch_errors": [{"source_id": r["id"], "name": r["name"], "error": r["error"]}
-                         for r in records.values() if r["error"]],
     }
-    with open(os.path.join(OUT_DIR, "report.json"), "w", encoding="utf-8") as f:
-        json.dump(report, f, ensure_ascii=False, indent=1)
-
-
-KINDS = {"book": (1, "书源"), "sub": (3, "订阅源")}
+    save_json(os.path.join(OUT_DIR, "report.json"), report, indent=1)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--limit", type=int, help="only crawl the first N listings per category")
-    ap.add_argument("--dry-run", action="store_true", help="fetch and validate without writing outputs")
+    ap.add_argument("--dry-run", action="store_true", help="fetch and validate without writing")
+    ap.add_argument("--refresh", action="store_true", help="re-fetch every listing, ignoring state")
     args = ap.parse_args(argv)
 
+    catalog = load_json(CATALOG_PATH, {})
+    pool = load_json(POOL_PATH, {})
+    if not pool:
+        log("no entry pool found - doing a full crawl")
+    else:
+        log(f"pool has {len(pool)} listings, catalog has {len(catalog)}")
+
     client = Client()
-    records = fetch_all(client, args.limit)
-    valid, suspects, invalid, stats = dedupe_and_validate(records)
+    counters = crawl(client, catalog, pool, args.limit, args.refresh)
+    valid, suspects, invalid, stats = dedupe_and_validate(pool, catalog)
+    counters["invalid_entries_pruned"] = prune_invalid(pool)
+
     if args.dry_run:
         log("dry-run: not writing files")
     else:
-        write_outputs(valid, suspects, invalid, records, stats)
-    log("done: " + json.dumps(stats, ensure_ascii=False))
+        write_outputs(valid, suspects, invalid, counters, stats)
+        save_json(CATALOG_PATH, catalog, indent=1)
+        save_json(POOL_PATH, pool)
+    log("done: " + json.dumps({**counters, **stats}, ensure_ascii=False))
     return 0
 
 
