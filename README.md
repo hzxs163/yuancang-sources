@@ -19,22 +19,30 @@
 
 `<site>` 为 `yuancang` 或 `yck`。在 Legado 里：书源 → 右上角 → 从网络导入，填
 `https://raw.githubusercontent.com/<user>/<repo>/main/output/booksource-yuancang.json`（其余同理）。
+也可以直接用前端页面的「一键导入」，地址是 `https://myyd.pages.dev/all/booksource.json`（订阅源为 `/all/subscribe.json`）。
 
 ## 处理流程
 
-1. **抓取列表**：`GET /api/v1/sources?category_id=1|3`（每页 100，翻到 `total` 为止）
-2. **增量抓取内容**：`GET /api/v1/sources/{id}/content`，每条内容是一个 Legado 源 JSON 数组，一个文件可能含多条源
-   - `state/catalog.json`（提交进仓库）记录每个条目的 `updated_at`，`state/pool.json`（放 Actions 缓存）保存解析结果
-   - 只重新拉取新出现的、`updated_at` 变化或上次失败的条目；从源仓下架的条目继续保留，不再请求
+每个站点一个独立进程（`yck.py`、`yuancang.py`），各用自己的池子和目录，互不占内存：
+
+1. **抓取列表**：翻页到最后一页为止
+   - 源仓：`GET /api/v1/sources?category_id=1|3`（每页 100）
+   - 源仓库：四类列表页 `/yuedu/<section>/index.html?page=N`，从中收集 `/yuedu/<section>/content/id/<id>.html`
+2. **增量抓取内容**（每条是一个 Legado 源 JSON 数组，一个文件可能含多条源）
+   - 源仓：`GET /api/v1/sources/{id}/content`
+   - 源仓库：`GET /yuedu/<section>/json/id/<id>.json`
+   - `state/catalog-<site>.json`（提交进仓库）记录已抓条目，`state/pool-<site>.json`（放 Actions 缓存）保存解析结果
+   - 只重新拉取新出现的、有变化的或上次失败的条目；从站点下架的条目继续保留，不再请求
    - 缓存缺失时自动全量抓取；`--refresh` 或 Actions 手动触发的 refresh 选项可强制全量
-3. **去重**：
+   - 每 100 条落盘一次，运行中途失败也能从断点续抓
+3. **去重**（按站点分别进行）：
    - 跨条目的相同源（`类型|url|名称` 相同）只保留下载量最高的那一个
    - 完全相同（规范化 JSON 哈希一致）的条目再去一遍
 4. **校验**：
    - 无效（丢弃）：缺少 url/名称、url 不是 http(s)、状态为失效、书源没有 search/explore 规则
    - 可疑（不输出，只记录到 report）：有 url 和名称但缺少搜索或发现地址等
    - 判定无效的条目会同时从条目池里清掉，这是唯一会删除条目的情况
-5. 写出合并列表，并在 Actions 里提交 `output/` 和 `state/catalog.json` 回仓库
+5. 写出该站点的列表和分块数据；Actions 在每个站点抓完后立即提交一次（`output/`、`web/data/`、`state/catalog-<site>.json`），后面的步骤失败也不会丢已完成的成果
 
 ## 本地运行
 
@@ -91,7 +99,8 @@ python -m http.server 8087
 
 ## GitHub Actions
 
-[`update.yml`](.github/workflows/update.yml) 每天 02:30（北京时间）运行，也可以手动 `workflow_dispatch`。
+[`update.yml`](.github/workflows/update.yml) 每天 02:30（北京时间）运行，也可以手动 `workflow_dispatch`（可勾选 refresh 强制全量）。
+两个站点依次抓取，每个站点抓完由 [`save.sh`](.github/save.sh) 单独提交；条目池最后存入 Actions 缓存。
 
 如需登录抓取，在仓库 **Settings → Secrets and variables → Actions** 添加：
 
