@@ -118,8 +118,10 @@ def main(argv=None):
     ap.add_argument("--refresh", action="store_true")
     args = ap.parse_args(argv)
 
+    log("loading state (the pool is large, parsing it is quiet for ~half a minute)")
     catalog = y.load_json(CATALOG_PATH, {})
     pool = y.load_json(POOL_PATH, {})
+    log(f"catalog has {len(catalog)} listings, pool has {len(pool)}")
     counters = {"listed": 0, "fetched": 0, "reused": 0, "failed": 0}
     seen = {}
 

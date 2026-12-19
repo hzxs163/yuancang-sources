@@ -520,6 +520,7 @@ def main(argv=None):
     ap.add_argument("--refresh", action="store_true", help="re-fetch every listing, ignoring state")
     args = ap.parse_args(argv)
 
+    log("loading state (the pool is large, parsing it is quiet for ~half a minute)")
     catalog = load_json(CATALOG_PATH, {})
     pool = load_json(POOL_PATH, {})
     if not pool:
