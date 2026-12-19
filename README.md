@@ -67,6 +67,10 @@ python yuancang.py --limit 50 --dry-run
 
 部署到 Cloudflare Pages：Workers & Pages → Create → Pages → Connect to Git，
 选本仓库，**Build output directory 填 `web`**（不需要 build command），之后每次 push 自动发布。
+
+访问密码由 [`functions/_middleware.js`](functions/_middleware.js) 做 HTTP Basic Auth 校验：
+在 Pages 项目 Settings → Environment variables 里配置 `SITE_PASS`（必填，不配则站点返回 503），
+`SITE_USER` 可选（默认 `admin`）。注意这只保护页面本身，`output/*.json` 的 GitHub raw 地址仍是公开的。
 也可以本地预览：
 
 ```bash
