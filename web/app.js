@@ -66,7 +66,7 @@ async function fetchJson(url, onProgress) {
     if (attempt) await new Promise((r) => setTimeout(r, attempt * 3000));
     try {
       const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`${url.split("/").pop()}: HTTP ${res.status}`);
       if (!res.body) return await res.json();
       const reader = res.body.getReader();
       const chunks = [];
@@ -87,7 +87,7 @@ async function fetchJson(url, onProgress) {
       }
       return JSON.parse(new TextDecoder("utf-8").decode(all));
     } catch (err) {
-      lastErr = err;
+      lastErr = err instanceof Error ? err : new Error(String(err));
     }
   }
   throw lastErr;
