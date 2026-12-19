@@ -29,58 +29,43 @@ jobs:
         with:
           python-version: "3.12"
 
-      # The parsed entry pool is large, so it lives in the Actions cache
-      # instead of git. A cache miss simply means one full crawl.
-      - name: Restore entry pool
+      # Each site keeps its own pool in state/pool-<site>.json; the pools are
+      # large, so they live in the Actions cache instead of git. A cache miss
+      # simply means one full crawl for that site.
+      - name: Restore entry pools
         uses: actions/cache/restore@v4
         with:
-          path: state/pool.json
+          path: |
+            state/pool-yck.json
+            state/pool-yuancang.json
           key: yuancang-pool-${{ github.run_id }}
           restore-keys: yuancang-pool-
 
-      # Both sites share state/pool.json. yuancang.py also writes output/ and
-      # web/data chunks for every site in the pool, so it runs last.
+      # Separate processes keep the two sites out of one memory budget; each
+      # step checkpoints every 100 fetched listings.
       - name: Crawl yck2027.vip
-        run: |
-          if [ "${{ inputs.refresh }}" = "true" ]; then
-            python yck.py --refresh
-          else
-            python yck.py
-          fi
+        run: python yck.py ${{ inputs.refresh && '--refresh' || '' }}
+
+      # Commit right after each crawl so finished work survives a later failure.
+      - name: Save yck results
+        if: always()
+        run: bash .github/save.sh yck
 
       - name: Crawl yuancang.cc
         env:
           YUANCANG_ACCOUNT: ${{ secrets.YUANCANG_ACCOUNT }}
           YUANCANG_PASSWORD: ${{ secrets.YUANCANG_PASSWORD }}
-        run: |
-          if [ "${{ inputs.refresh }}" = "true" ]; then
-            python yuancang.py --refresh
-          else
-            python yuancang.py
-          fi
+        run: python yuancang.py ${{ inputs.refresh && '--refresh' || '' }}
 
-      # Save even when the crawl failed: the pool is checkpointed during the
-      # run, so the next run resumes instead of starting over.
-      - name: Save entry pool
-        if: always() && hashFiles('state/pool.json') != ''
+      - name: Save yuancang results
+        if: always()
+        run: bash .github/save.sh yuancang
+
+      - name: Save entry pools
+        if: always()
         uses: actions/cache/save@v4
         with:
-          path: state/pool.json
+          path: |
+            state/pool-yck.json
+            state/pool-yuancang.json
           key: yuancang-pool-${{ github.run_id }}
-
-      - name: Commit updated sources
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          [ -d output ] && git add output/ || true
-          [ -d web/data ] && git add web/data/ || true
-          [ -f state/catalog.json ] && git add state/catalog.json || true
-          if git diff --cached --quiet; then
-            echo "no changes"
-          else
-            git commit -m "update sources $(date -u +%Y-%m-%d)"
-            # main may have moved while the crawl ran (e.g. code pushes)
-            git pull --rebase origin main
-            git push
-          fi

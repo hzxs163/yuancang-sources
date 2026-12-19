@@ -60,12 +60,14 @@ RATE_WINDOW = 60
 
 # The pool is written to disk every N fetched listings so a failed run keeps
 # its progress and the next run resumes instead of starting over.
-CHECKPOINT_EVERY = int(os.environ.get("YUANCANG_CHECKPOINT_EVERY", "200"))
+CHECKPOINT_EVERY = int(os.environ.get("YUANCANG_CHECKPOINT_EVERY", "100"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE_DIR = os.path.join(HERE, "state")
-CATALOG_PATH = os.path.join(STATE_DIR, "catalog.json")
-POOL_PATH = os.path.join(STATE_DIR, "pool.json")
+# Each site keeps its own pool and catalog so a run never has to hold both
+# sites' entries in memory at once (the runner died with exit 137 doing that).
+CATALOG_PATH = os.path.join(STATE_DIR, "catalog-yuancang.json")
+POOL_PATH = os.path.join(STATE_DIR, "pool-yuancang.json")
 # Every repository site (yuancang.cc, yck2027.vip, ...) gets its own pair of
 # output files: <files_prefix>-<site>.json for book and subscription sources.
 SITE = "yuancang"
@@ -427,15 +429,18 @@ def write_web_chunks(valid):
     """Split each site's lists into <=CHUNK_MAX_BYTES chunks plus an index.
 
     index.json maps kind -> [{site, file}] so the viewer can group by site
-    and build /entry/<file>/<pos> links.
+    and build /entry/<file>/<pos> links. Each site runs in its own process,
+    so only this site's files and index entries are rewritten.
     """
     os.makedirs(WEB_DATA_DIR, exist_ok=True)
-    for old in os.listdir(WEB_DATA_DIR):
-        if old.endswith(".json") and old != "index.json":
-            os.remove(os.path.join(WEB_DATA_DIR, old))
-    index = {"book": [], "sub": []}
+    index_path = os.path.join(WEB_DATA_DIR, "index.json")
+    index = load_json(index_path, {"book": [], "sub": []})
     for site, kinds in valid.items():
+        for old in os.listdir(WEB_DATA_DIR):
+            if old.startswith(tuple(f"{k}-{site}-" for k in kinds)) and old.endswith(".json"):
+                os.remove(os.path.join(WEB_DATA_DIR, old))
         for kind, items in kinds.items():
+            index[kind] = [e for e in index[kind] if e.get("site") != site]
             chunks, cur, size = [], [], 0
             for it in items:
                 entry = it["entry"]
@@ -451,7 +456,7 @@ def write_web_chunks(valid):
                 name = f"{kind}-{site}-{n:02d}.json"
                 save_json(os.path.join(WEB_DATA_DIR, name), chunk)
                 index[kind].append({"site": site, "file": name})
-    save_json(os.path.join(WEB_DATA_DIR, "index.json"), index)
+    save_json(index_path, index)
 
 
 def write_outputs(valid, suspects, invalid, counters, stats):
@@ -461,18 +466,19 @@ def write_outputs(valid, suspects, invalid, counters, stats):
             save_json(out_file(kind, site), [i["entry"] for i in items], indent=1)
     write_web_chunks(valid)
 
+    report_path = os.path.join(OUT_DIR, "report.json")
+    report = load_json(report_path, {})
+    report["generated_at"] = now_iso()
+    report["run"] = counters
+    report["sites"] = {**(report.get("sites") or {}), **stats}
+
     def brief(by_site):
         return [{"site": site, "source_id": i["source_id"], "name": i["name"], "reasons": i["reasons"]}
                 for site, items in by_site.items() for items_ in items.values() for i in items_]
 
-    report = {
-        "generated_at": now_iso(),
-        "run": counters,
-        "stats": stats,
-        "suspicious": brief(suspects),
-        "invalid": brief(invalid),
-    }
-    save_json(os.path.join(OUT_DIR, "report.json"), report, indent=1)
+    report["suspicious"] = brief(suspects)
+    report["invalid"] = brief(invalid)
+    save_json(report_path, report, indent=1)
 
 
 def main(argv=None):

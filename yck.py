@@ -34,6 +34,11 @@ RETRIES = 4
 TIMEOUT = 30
 CHECKPOINT_EVERY = y.CHECKPOINT_EVERY
 
+# This site keeps its own pool and catalog in state/<file>-yck.json, separate
+# from yuancang.cc, so each crawl process only holds one site in memory.
+CATALOG_PATH = os.path.join(y.STATE_DIR, "catalog-yck.json")
+POOL_PATH = os.path.join(y.STATE_DIR, "pool-yck.json")
+
 # Each site gets its own limiter; yck2027 showed no 429s at 8 workers
 # (~15 req/min, 32 requests in 30s), so it is not bound by yuancang's quota.
 LIMITER = y.RateLimiter(int(os.environ.get("YCK_RATE_LIMIT", "150")), 60)
@@ -113,8 +118,8 @@ def main(argv=None):
     ap.add_argument("--refresh", action="store_true")
     args = ap.parse_args(argv)
 
-    catalog = y.load_json(y.CATALOG_PATH, {})
-    pool = y.load_json(y.POOL_PATH, {})
+    catalog = y.load_json(CATALOG_PATH, {})
+    pool = y.load_json(POOL_PATH, {})
     counters = {"listed": 0, "fetched": 0, "reused": 0, "failed": 0}
     seen = {}
 
@@ -138,8 +143,8 @@ def main(argv=None):
 
         def checkpoint():
             if not args.dry_run:
-                y.save_json(y.CATALOG_PATH, catalog, indent=1)
-                y.save_json(y.POOL_PATH, pool)
+                y.save_json(CATALOG_PATH, catalog, indent=1)
+                y.save_json(POOL_PATH, pool)
 
         try:
             with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool_exec:
@@ -168,8 +173,8 @@ def main(argv=None):
                 counters["orphaned_kept"] = counters.get("orphaned_kept", 0) + 1
 
     if not args.dry_run:
-        y.save_json(y.CATALOG_PATH, catalog, indent=1)
-        y.save_json(y.POOL_PATH, pool)
+        y.save_json(CATALOG_PATH, catalog, indent=1)
+        y.save_json(POOL_PATH, pool)
     log("done: " + json.dumps(counters))
     return 0
 

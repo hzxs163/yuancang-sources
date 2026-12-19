@@ -3,7 +3,9 @@
  * page (same origin, CDN-compressed). The full output/*.json files remain
  * available in the repository for Legado network import. */
 
-const WEB_DATA = "data";
+// absolute paths: relative URLs inherit credentials when the page was opened
+// as https://user:pass@host/, and fetch() refuses such URLs
+const WEB_DATA = `${location.origin}/data`;
 
 const KINDS = {
   book: {

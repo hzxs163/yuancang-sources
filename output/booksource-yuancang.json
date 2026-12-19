@@ -69,67 +69,6 @@
   "weight": 0
  },
  {
-  "bookSourceComment": "需登录：导入后请在书源里登录自己的文库8账号（请勿共享账号）。搜索/详情/目录/正文均通过 WebView 访问，首次加载请保持阅读 App 在前台。部分作品因版权问题已下架，无法阅读。",
-  "bookSourceGroup": "轻小说",
-  "bookSourceName": "文库8（修复版）",
-  "bookSourceType": 0,
-  "bookSourceUrl": "https://www.wenku8.net",
-  "customOrder": 49,
-  "enabled": true,
-  "enabledCookieJar": true,
-  "enabledExplore": true,
-  "exploreUrl": "轻小说列表::https://www.wenku8.net/modules/article/articlelist.php?page={{page}},{\"webView\":true,\"webJs\":\"(function(){var t=document.title||'';if(t.indexOf('Just a moment')>=0||t.indexOf('Attention Required')>=0)return null;if(document.body){if(document.body.innerText.indexOf('Enable JavaScript and cookies to continue')>=0)return null;}return document.documentElement.outerHTML;})()\"}\n热门轻小说::https://www.wenku8.net/modules/article/toplist.php?sort=allvisit&page={{page}},{\"webView\":true,\"webJs\":\"(function(){var t=document.title||'';if(t.indexOf('Just a moment')>=0||t.indexOf('Attention Required')>=0)return null;if(document.body){if(document.body.innerText.indexOf('Enable JavaScript and cookies to continue')>=0)return null;}return document.documentElement.outerHTML;})()\"}\n动画化作品::https://www.wenku8.net/modules/article/toplist.php?sort=anime&page={{page}},{\"webView\":true,\"webJs\":\"(function(){var t=document.title||'';if(t.indexOf('Just a moment')>=0||t.indexOf('Attention Required')>=0)return null;if(document.body){if(document.body.innerText.indexOf('Enable JavaScript and cookies to continue')>=0)return null;}return document.documentElement.outerHTML;})()\"}\n今日更新::https://www.wenku8.net/modules/article/toplist.php?sort=lastupdate&page={{page}},{\"webView\":true,\"webJs\":\"(function(){var t=document.title||'';if(t.indexOf('Just a moment')>=0||t.indexOf('Attention Required')>=0)return null;if(document.body){if(document.body.innerText.indexOf('Enable JavaScript and cookies to continue')>=0)return null;}return document.documentElement.outerHTML;})()\"}\n新书一览::https://www.wenku8.net/modules/article/toplist.php?sort=postdate&page={{page}},{\"webView\":true,\"webJs\":\"(function(){var t=document.title||'';if(t.indexOf('Just a moment')>=0||t.indexOf('Attention Required')>=0)return null;if(document.body){if(document.body.innerText.indexOf('Enable JavaScript and cookies to continue')>=0)return null;}return document.documentElement.outerHTML;})()\"}\n完结全本::https://www.wenku8.net/modules/article/articlelist.php?fullflag=1&page={{page}},{\"webView\":true,\"webJs\":\"(function(){var t=document.title||'';if(t.indexOf('Just a moment')>=0||t.indexOf('Attention Required')>=0)return null;if(document.body){if(document.body.innerText.indexOf('Enable JavaScript and cookies to continue')>=0)return null;}return document.documentElement.outerHTML;})()\"}",
-  "lastUpdateTime": "1797430851786",
-  "loginUrl": "https://www.wenku8.net/login.php",
-  "respondTime": 30000,
-  "ruleBookInfo": {
-   "author": "@js:(function(){var d=org.jsoup.Jsoup.parse(result);var e=d.select('td:contains(小说作者)').first();return e?e.text().replace('小说作者：','').trim():'';})()",
-   "coverUrl": "@js:(function(){var i=org.jsoup.Jsoup.parse(result).select('img[vspace]').first();return i?i.attr('src'):'';})()",
-   "intro": "@js:(function(){var d=org.jsoup.Jsoup.parse(result);var e=d.select('span.hottext:contains(内容简介)').first();if(!e)return '';var n=e.nextElementSibling();if(n&&n.tagName().toLowerCase()=='br')n=n.nextElementSibling();return n?n.text():'';})()",
-   "kind": "@js:(function(){var d=org.jsoup.Jsoup.parse(result);var c=d.select('td:contains(文库分类)').first();var s=d.select('td:contains(文章状态)').first();var t=d.select('.hottext:contains(作品Tags)').first();var parts=[];if(c)parts.push(c.text().replace('文库分类：','').trim());if(s)parts.push(s.text().replace('文章状态：','').trim());if(t)parts.push(t.text().replace('作品Tags：','').trim());return parts.join(',');})()",
-   "lastChapter": "@js:(function(){var d=org.jsoup.Jsoup.parse(result);var e=d.select('span.hottext:contains(最近章节)').first();if(!e)return '';var n=e.nextElementSibling();if(n&&n.tagName().toLowerCase()=='br')n=n.nextElementSibling();var a=n?n.select('a').first():null;return a?a.text():'';})()",
-   "name": "@js:(function(){var d=org.jsoup.Jsoup.parse(result);var b=d.select('#content b').first();return b?b.text():'';})()",
-   "tocUrl": "@js:(function(){var d=org.jsoup.Jsoup.parse(result);var a=d.select('a:contains(小说目录)').first();if(!a)return '';var h=String(a.attr('href'));if(h.indexOf('http')!=0)h='https://www.wenku8.net'+h;return h+','+JSON.stringify({webView:true,webJs:\"(function(){var t=document.title||'';if(t.indexOf('Just a moment')>=0||t.indexOf('Attention Required')>=0)return null;if(document.body){if(document.body.innerText.indexOf('Enable JavaScript and cookies to continue')>=0)return null;}return document.documentElement.outerHTML;})()\"});})()",
-   "wordCount": "@js:(function(){var d=org.jsoup.Jsoup.parse(result);var e=d.select('td:contains(全文长度)').first();return e?e.text().replace('全文长度：','').trim():'';})()"
-  },
-  "ruleContent": {
-   "content": "@js:(function(){var d=org.jsoup.Jsoup.parse(result);var c=d.getElementById('content');if(!c)return '';c.select('#contentdp').remove();return c.html();})()",
-   "nextContentUrl": "",
-   "sourceRegex": "",
-   "webJs": ""
-  },
-  "ruleExplore": {
-   "author": "author",
-   "bookList": "@js:(function(){var wvo=JSON.stringify({webView:true,webJs:\"(function(){var t=document.title||'';if(t.indexOf('Just a moment')>=0||t.indexOf('Attention Required')>=0)return null;if(document.body){if(document.body.innerText.indexOf('Enable JavaScript and cookies to continue')>=0)return null;}return document.documentElement.outerHTML;})()\"});var els=org.jsoup.Jsoup.parse(result).select('table.grid td>div');var res=[];for(var i=0;i<els.size();i++){var bk=els.get(i);var nameEl=bk.select('b>a').first();if(nameEl==null)continue;var ps=bk.select('p');var p0=ps.size()>0?String(ps.eq(0).text()):'';var p1=ps.size()>1?String(ps.eq(1).text()):'';var p2=ps.size()>2?String(ps.eq(2).select('span').text()):'';var p3=ps.size()>3?String(ps.eq(3).html()):'';var author=(p0.match(/作者:([^\\/]*)/)||[])[1]||'';var cat=(p0.match(/分类:(.*)/)||[])[1]||'';var status=(p1.match(/连载中|已完结|已下架|已动画化/g)||[]).join('/');var word=(p1.match(/字数:([^\\/]*)/)||[])[1]||'';var last=(p1.match(/更新:([^\\/]*)/)||[])[1]||'';var intro=String(p3).replace(/^简介:/,'');var kinds=[];if(cat)kinds.push(cat);if(status)status.split('/').forEach(function(x){if(x)kinds.push(x);});if(p2)p2.split(/\\s+/).forEach(function(x){if(x)kinds.push(x);});var href=String(nameEl.attr('href'));var u=(href.indexOf('http')==0?href:'https://www.wenku8.net'+href)+','+wvo;var img=bk.select('img').first();res.push({name:String(nameEl.attr('tiptitle')||nameEl.text()),author:author,kind:kinds,wordCount:word,lastChapter:last,intro:intro,coverUrl:(img?String(img.attr('src')):''),bookUrl:u});}return res;})()",
-   "bookUrl": "bookUrl",
-   "coverUrl": "coverUrl",
-   "intro": "intro",
-   "kind": "kind",
-   "lastChapter": "lastChapter",
-   "name": "name",
-   "wordCount": "wordCount"
-  },
-  "ruleSearch": {
-   "author": "author",
-   "bookList": "@js:(function(){var wvo=JSON.stringify({webView:true,webJs:\"(function(){var t=document.title||'';if(t.indexOf('Just a moment')>=0||t.indexOf('Attention Required')>=0)return null;if(document.body){if(document.body.innerText.indexOf('Enable JavaScript and cookies to continue')>=0)return null;}return document.documentElement.outerHTML;})()\"});var els=org.jsoup.Jsoup.parse(result).select('table.grid td>div');var res=[];for(var i=0;i<els.size();i++){var bk=els.get(i);var nameEl=bk.select('b>a').first();if(nameEl==null)continue;var ps=bk.select('p');var p0=ps.size()>0?String(ps.eq(0).text()):'';var p1=ps.size()>1?String(ps.eq(1).text()):'';var p2=ps.size()>2?String(ps.eq(2).select('span').text()):'';var p3=ps.size()>3?String(ps.eq(3).html()):'';var author=(p0.match(/作者:([^\\/]*)/)||[])[1]||'';var cat=(p0.match(/分类:(.*)/)||[])[1]||'';var status=(p1.match(/连载中|已完结|已下架|已动画化/g)||[]).join('/');var word=(p1.match(/字数:([^\\/]*)/)||[])[1]||'';var last=(p1.match(/更新:([^\\/]*)/)||[])[1]||'';var intro=String(p3).replace(/^简介:/,'');var kinds=[];if(cat)kinds.push(cat);if(status)status.split('/').forEach(function(x){if(x)kinds.push(x);});if(p2)p2.split(/\\s+/).forEach(function(x){if(x)kinds.push(x);});var href=String(nameEl.attr('href'));var u=(href.indexOf('http')==0?href:'https://www.wenku8.net'+href)+','+wvo;var img=bk.select('img').first();res.push({name:String(nameEl.attr('tiptitle')||nameEl.text()),author:author,kind:kinds,wordCount:word,lastChapter:last,intro:intro,coverUrl:(img?String(img.attr('src')):''),bookUrl:u});}return res;})()",
-   "bookUrl": "bookUrl",
-   "coverUrl": "coverUrl",
-   "intro": "intro",
-   "kind": "kind",
-   "lastChapter": "lastChapter",
-   "name": "name",
-   "wordCount": "wordCount"
-  },
-  "ruleToc": {
-   "chapterList": "@css:table.css td.vcss, table.css td.ccss:has(a)",
-   "chapterName": "text",
-   "chapterUrl": "@js:(function(){var h=String(java.getString('tag.a@href'));if(!h)return '';return h+','+JSON.stringify({webView:true,webJs:\"(function(){var t=document.title||'';if(t.indexOf('Just a moment')>=0||t.indexOf('Attention Required')>=0)return null;if(document.body){if(document.body.innerText.indexOf('Enable JavaScript and cookies to continue')>=0)return null;}return document.documentElement.outerHTML;})()\"});})()",
-   "isVolume": "@js:java.getString('tag.a@href')==''"
-  },
-  "searchUrl": "@js:(function(){var o={charset:'gbk',webView:true,webJs:\"(function(){var t=document.title||'';if(t.indexOf('Just a moment')>=0||t.indexOf('Attention Required')>=0)return null;if(document.body){if(document.body.innerText.indexOf('Enable JavaScript and cookies to continue')>=0)return null;}return document.documentElement.outerHTML;})()\"};var u='https://www.wenku8.net/modules/article/search.php?searchtype=articlename&searchkey='+java.encodeURI(key,'gbk')+'&page='+page;return u+','+JSON.stringify(o);})()",
-  "weight": 0
- },
- {
   "bookSourceName": "迷弟小说",
   "bookSourceType": 0,
   "bookSourceUrl": "https://67md.com/",

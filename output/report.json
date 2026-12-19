@@ -1,289 +1,33 @@
 {
- "generated_at": "2026-12-19T05:02:55Z",
- "invalid": [
-  {
-   "name": "®️爱丽丝书屋2",
-   "reasons": [
-    "bad url scheme: 爱丽丝书屋"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuan-8412"
-  },
-  {
-   "name": "📂Lofter",
-   "reasons": [
-    "bad url scheme: 📖Lofter"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1369"
-  },
-  {
-   "name": "📂⚡番茄酱",
-   "reasons": [
-    "bad url scheme: 🌙 番茄酱"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1369"
-  },
-  {
-   "name": "📂西瓜免费",
-   "reasons": [
-    "bad url scheme: 🥝西瓜免费小说App🍒"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1369"
-  },
-  {
-   "name": "🎬爱听短剧",
-   "reasons": [
-    "bad url scheme: APP短剧接口"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1369"
-  },
-  {
-   "name": "四季书屋",
-   "reasons": [
-    "bad url scheme: sjsw:youke"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "®️爱丽丝书屋（大侠修）",
-   "reasons": [
-    "bad url scheme: 爱丽丝书屋"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "🌙 番茄酱",
-   "reasons": [
-    "bad url scheme: 🌙 番茄酱"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "✿少年梦（知秋）✿",
-   "reasons": [
-    "bad url scheme: 少年梦＃知秋"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "自用极品书源",
-   "reasons": [
-    "bad url scheme: 珍藏版"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "159txt小说(多线路)",
-   "reasons": [
-    "bad url scheme: 159txt小说"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "📖限免书源",
-   "reasons": [
-    "bad url scheme: 限免书源"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "📖墨阅·极速",
-   "reasons": [
-    "bad url scheme: moyue://rapid"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "📖墨阅·起点",
-   "reasons": [
-    "bad url scheme: 起点限免"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "🔅光遇聚合",
-   "reasons": [
-    "bad url scheme: 光遇聚合"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "🍅大灰狼聚合5.9.30(vip完全版)",
-   "reasons": [
-    "bad url scheme: 大灰狼融合VIP5.0"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "添加-目录网址",
-   "reasons": [
-    "bad url scheme: 添加-目录网址",
-    "no searchUrl/exploreUrl",
-    "no search/explore rules"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "📚书山聚合",
-   "reasons": [
-    "bad url scheme: 书山聚合"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "野果短剧",
-   "reasons": [
-    "bad url scheme: API版"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "📖Lofter",
-   "reasons": [
-    "bad url scheme: 📖Lofter"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "❄️听雪聚合",
-   "reasons": [
-    "bad url scheme: 听雪聚合"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "夸克搜书",
-   "reasons": [
-    "bad url scheme: 夸克搜书"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "爱听小说",
-   "reasons": [
-    "bad url scheme: APP小说接口"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1367"
-  },
-  {
-   "name": "爱听短剧",
-   "reasons": [
-    "bad url scheme: APP短剧接口"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1367"
-  },
-  {
-   "name": "🈲视频小说-搬空网站-加载目录需要时间-因为有几千上万章",
-   "reasons": [
-    "bad url scheme: yiniuys5.com"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1367"
-  },
-  {
-   "name": "书山融合2.1(完全版)",
-   "reasons": [
-    "bad url scheme: 📚https://s1.shushan.xyz"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1367"
-  },
-  {
-   "name": "69書吧",
-   "reasons": [
-    "bad url scheme: 69-明月"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1367"
-  },
-  {
-   "name": "🌞晴天融合4.7.10(完全版)",
-   "reasons": [
-    "bad url scheme: 晴天融合4.0"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1367"
-  },
-  {
-   "name": "科学经🧰\n工具箱",
-   "reasons": [
-    "bad url scheme: 科学经工具箱"
-   ],
-   "site": "yck",
-   "source_id": "yck-rsss-224"
-  },
-  {
-   "name": "新闻🧰\n工具箱",
-   "reasons": [
-    "bad url scheme: 新闻工具箱"
-   ],
-   "site": "yck",
-   "source_id": "yck-rsss-224"
-  },
-  {
-   "name": "阅读🧰\n工具箱",
-   "reasons": [
-    "bad url scheme: 阅读工具箱"
-   ],
-   "site": "yck",
-   "source_id": "yck-rsss-224"
-  },
-  {
-   "name": "娱乐🧰\n工具箱",
-   "reasons": [
-    "bad url scheme: 娱乐工具箱"
-   ],
-   "site": "yck",
-   "source_id": "yck-rsss-224"
-  },
-  {
-   "name": "君临山河",
-   "reasons": [
-    "bad url scheme:  https://game.erolabsshare.live/app/d230"
-   ],
-   "site": "yck",
-   "source_id": "yck-rsss-221"
-  },
-  {
-   "name": "腥海争霸",
-   "reasons": [
-    "bad url scheme:  https://game.erolabsshare.live/app/d230"
-   ],
-   "site": "yck",
-   "source_id": "yck-rsss-221"
-  }
- ],
+ "generated_at": "2026-12-19T07:39:06Z",
+ "invalid": [],
  "run": {
   "failed": 0,
-  "fetched": 6,
-  "full_refresh": false,
-  "invalid_entries_pruned": 35,
-  "listed": 6,
+  "fetched": 4,
+  "full_refresh": true,
+  "invalid_entries_pruned": 0,
+  "listed": 4,
   "orphaned_kept": 0,
   "reused": 0
+ },
+ "sites": {
+  "yuancang": {
+   "cross_listing_duplicates_merged": 0,
+   "identical_entries_dropped": 0,
+   "invalid": {
+    "书源": 0,
+    "订阅源": 0
+   },
+   "suspicious": {
+    "书源": 0,
+    "订阅源": 0
+   },
+   "unique_entries": 4,
+   "valid": {
+    "书源": 2,
+    "订阅源": 2
+   }
+  }
  },
  "stats": {
   "yck": {
@@ -321,23 +65,5 @@
    }
   }
  },
- "suspicious": [
-  {
-   "name": "🌞大文学无错",
-   "reasons": [
-    "no search/explore rules"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  },
-  {
-   "name": "顶点小说(m.xiaoshuopu.com)",
-   "reasons": [
-    "no searchUrl/exploreUrl",
-    "no search/explore rules"
-   ],
-   "site": "yck",
-   "source_id": "yck-shuyuans-1368"
-  }
- ]
+ "suspicious": []
 }
