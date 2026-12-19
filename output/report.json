@@ -1,0 +1,40 @@
+{
+ "generated_at": "2026-12-19T00:31:56Z",
+ "stats": {
+  "listings_fetched": 60,
+  "listings_with_errors": 0,
+  "unique_entries": 60,
+  "cross_listing_duplicates_merged": 0,
+  "identical_entries_dropped": 0,
+  "valid": {
+   "书源": 29,
+   "订阅源": 29
+  },
+  "suspicious": {
+   "书源": 0,
+   "订阅源": 0
+  },
+  "invalid": {
+   "书源": 1,
+   "订阅源": 1
+  }
+ },
+ "suspicious": [],
+ "invalid": [
+  {
+   "source_id": 13044,
+   "name": "🔅光遇聚合",
+   "reasons": [
+    "bad url scheme: 光遇聚合"
+   ]
+  },
+  {
+   "source_id": 13039,
+   "name": "科学经🧰\n工具箱",
+   "reasons": [
+    "bad url scheme: 科学经工具箱"
+   ]
+  }
+ ],
+ "fetch_errors": []
+}
