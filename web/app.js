@@ -458,9 +458,10 @@ function switchTab(tab) {
   state.site = "all";
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === tab));
   if (tab === "coll") {
-    // no search/site filter/batch bar: a collection imports as a whole unit
-    $("toolbar").hidden = true;
-    $("site-filter").hidden = true;
+    // 合集 view: keep the toolbar (search + select all) and site chips
+    // for filtering, only the entry list is swapped out
+    $("toolbar").hidden = false;
+    $("site-filter").hidden = false;
     $("batchbar").hidden = true;
     $("list").hidden = true;
     $("sentinel").hidden = true;
