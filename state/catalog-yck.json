@@ -38369,6 +38369,12 @@
   "section": "shuyuan",
   "source_id": 8481
  },
+ "yck-shuyuan-8482": {
+  "fetched_at": "2026-12-20T11:10:32Z",
+  "kind": "book",
+  "section": "shuyuan",
+  "source_id": 8482
+ },
  "yck-shuyuan-849": {
   "fetched_at": "2026-12-19T08:13:18Z",
   "kind": "book",
@@ -42672,7 +42678,7 @@
   "source_id": 638
  },
  "yck-shuyuans-64": {
-  "fetched_at": "2026-12-19T21:40:54Z",
+  "fetched_at": "2026-12-20T11:13:08Z",
   "kind": "book",
   "section": "shuyuans",
   "source_id": 64
