@@ -65,7 +65,6 @@ body {
   background: var(--card); color: var(--text); font-size: 14px;
 }
 #search:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
-.check-all { font-size: 13px; color: var(--muted); white-space: nowrap; display: flex; gap: 6px; align-items: center; }
 
 .site-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
 .chip-btn {

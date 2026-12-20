@@ -234,6 +234,7 @@ function applyFilter() {
   state.shown = 0;
   listEl.replaceChildren();
   renderMore();
+  updateSelectToggle();
   $("empty").hidden =
     state.filtered.length > 0 || state.loading[state.tab] || !!state.error[state.tab];
 }
@@ -318,6 +319,16 @@ function updateBatchbar() {
   const n = state.selected.size;
   $("batchbar").hidden = n === 0;
   $("selected-count").textContent = `已选 ${n} 条`;
+  updateSelectToggle();
+}
+
+function allFilteredSelected() {
+  return state.filtered.length > 0 &&
+    state.filtered.every(({ item, index }) => state.selected.has(itemId(state.tab, item, index)));
+}
+
+function updateSelectToggle() {
+  $("select-toggle").textContent = allFilteredSelected() ? "取消" : "全选";
 }
 
 function selectedItems() {
@@ -406,11 +417,14 @@ function init() {
     }, 150);
   });
 
-  // acts as a button: select every filtered entry, then reset itself
-  $("select-filtered").addEventListener("change", (e) => {
-    for (const { item, index } of state.filtered) state.selected.add(itemId(state.tab, item, index));
-    e.target.checked = false;
-    listEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => { cb.checked = true; });
+  // toggles between selecting all filtered entries and clearing them
+  $("select-toggle").addEventListener("click", () => {
+    const clear = allFilteredSelected();
+    for (const { item, index } of state.filtered) {
+      const id = itemId(state.tab, item, index);
+      clear ? state.selected.delete(id) : state.selected.add(id);
+    }
+    listEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => { cb.checked = !clear; });
     updateBatchbar();
   });
 
