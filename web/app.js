@@ -224,7 +224,7 @@ function renderSiteFilter() {
   for (const [value, label] of options) {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "chip-btn" + (state.site === value || (value === "coll" && state.tab === "coll") ? " active" : "");
+    b.className = "chip-btn" + ((state.site === value && state.tab !== "coll") || (value === "coll" && state.tab === "coll") ? " active" : "");
     b.textContent = label;
     b.addEventListener("click", () => {
       if (value === "coll") {
