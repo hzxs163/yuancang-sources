@@ -40,19 +40,6 @@ body {
 .top h1 { margin: 0; font-size: 22px; }
 .sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
 
-.import-card {
-  display: flex; gap: 12px; align-items: center; justify-content: space-between;
-  flex-wrap: wrap;
-  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-  padding: 14px 16px; margin: 16px 0;
-}
-.import-text { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
-.import-text code {
-  font-size: 12px; color: var(--muted);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.import-actions { display: flex; gap: 8px; flex-shrink: 0; }
-
 .btn {
   appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--text);
   border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; text-decoration: none;
@@ -157,7 +144,7 @@ footer a { color: inherit; }
 }
 
 @media (max-width: 520px) {
-  .import-actions { width: 100%; }
-  .import-actions .btn { flex: 1; justify-content: center; }
+  .batchbar { flex-wrap: wrap; }
+  .batch-actions { flex-wrap: wrap; }
   .item-actions { flex-direction: row; }
 }

@@ -46,10 +46,26 @@ const state = {
 const $ = (id) => document.getElementById(id);
 const listEl = $("list");
 
-function dataUrl(kind) {
-  // merged import endpoint; follows the site filter when one is active
-  const extra = state.site !== "all" ? `?site=${encodeURIComponent(state.site)}` : "";
-  return `${location.origin}/all/${KINDS[kind].file}${extra}`;
+function selectedItemsRefs() {
+  // [{chunk, pos}] of the selection, in list order
+  const out = [];
+  state.data[state.tab].forEach((rec, index) => {
+    if (state.selected.has(itemId(state.tab, rec.entry, index))) out.push({ chunk: rec.chunk, pos: rec.pos });
+  });
+  return out;
+}
+
+function importSelectedUrl() {
+  // /multi/ merges exactly the selected entries into one Legado JSON array.
+  // Refs are grouped per chunk ("chunk:pos,pos;chunk:pos") - a few bytes per
+  // entry, so thousands of selected sources still fit in one URL.
+  const byChunk = new Map();
+  for (const r of selectedItemsRefs()) {
+    if (!byChunk.has(r.chunk)) byChunk.set(r.chunk, []);
+    byChunk.get(r.chunk).push(r.pos);
+  }
+  const refs = [...byChunk].map(([chunk, pos]) => `${chunk}:${pos.join(",")}`).join(";");
+  return `${location.origin}/multi/${KINDS[state.tab].file}?refs=${encodeURIComponent(refs)}`;
 }
 
 function fmtBytes(n) {
@@ -200,7 +216,6 @@ function renderSiteFilter() {
       state.site = value;
       renderSiteFilter();
       applyFilter();
-      updateImportCard();
     });
     wrap.append(b);
   }
@@ -349,19 +364,10 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
 }
 
-function updateImportCard() {
-  const k = KINDS[state.tab];
-  const site = state.site !== "all" ? `（${SITE_LABELS[state.site] || state.site}）` : "";
-  $("import-title").textContent = `一键导入${state.site === "all" ? "全部" : ""}${k.label}${site}`;
-  $("import-url").textContent = dataUrl(state.tab);
-  $("import-link").href = k.scheme + encodeURIComponent(dataUrl(state.tab));
-}
-
 function switchTab(tab) {
   state.tab = tab;
   state.site = "all";
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === tab));
-  updateImportCard();
   renderStatus();
   applyFilter();
   load(tab);
@@ -409,7 +415,12 @@ function init() {
   });
 
   $("retry").addEventListener("click", () => load(state.tab));
-  $("import-copy").addEventListener("click", () => copyText(dataUrl(state.tab)).then(() => toast("已复制数据地址")));
+  $("import-selected").addEventListener("click", () => {
+    const n = state.selected.size;
+    if (!n) return;
+    location.href = KINDS[state.tab].scheme + encodeURIComponent(importSelectedUrl());
+    toast(`正在导入 ${n} 条，请在阅读 App 里确认`);
+  });
   $("copy-selected").addEventListener("click", () => {
     const urls = selectedItems().map((i) => i[KINDS[state.tab].url]).filter(Boolean).join("\n");
     copyText(urls).then(() => toast(`已复制 ${selectedItems().length} 个地址`));
