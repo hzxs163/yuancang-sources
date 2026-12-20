@@ -208,9 +208,19 @@ def main(argv=None):
         checkpoint()
 
     # Collections are curated bundles already contained in the bulk listing;
-    # they are crawled too so a collection-only source is never missed.
-    collections = get_json("/shuyuan/book-source-collections") or {}
-    coll_list = collections.get("items") if isinstance(collections, dict) else collections
+    # they are crawled too so a collection-only source is never missed. The
+    # listing endpoint returns only its first page (10 items) without params,
+    # so every page must be walked to see all collections.
+    coll_list = []
+    for pageno in range(1, 100):
+        listing = get_json(f"/shuyuan/book-source-collections?page={pageno}&page_size=50") or {}
+        items = listing.get("items") if isinstance(listing, dict) else listing
+        if not items:
+            break
+        coll_list.extend(items)
+        total = int(listing.get("total") or 0) if isinstance(listing, dict) else 0
+        if total and len(coll_list) >= total:
+            break
     for coll in coll_list or []:
         coll_id = coll.get("id")
         key = f"{SITE}-collection-{coll_id}"
