@@ -210,16 +210,25 @@ function renderSiteFilter() {
   const sites = data.length
     ? [...new Set(data.map((r) => r.site))]
     : [...new Set(((state.index && state.index[state.tab]) || []).map((f) => f.site))];
-  wrap.hidden = sites.length < 2;
+  wrap.hidden = sites.length < 2 || state.tab === "coll";
   wrap.replaceChildren();
   if (sites.length < 2) return;
   const options = [["all", "全部站点"], ...sites.map((s) => [s, SITE_LABELS[s] || s])];
+  if (state.tab !== "coll") {
+    // collections are a Yiove-only listing: render the chip after Yiove
+    options.push(["coll", "合集"]);
+  }
   for (const [value, label] of options) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "chip-btn" + (state.site === value ? " active" : "");
     b.textContent = label;
     b.addEventListener("click", () => {
+      if (value === "coll") {
+        // the 合集 chip switches to the collections view (no entry selection)
+        switchTab("coll");
+        return;
+      }
       state.site = value;
       renderSiteFilter();
       applyFilter();
@@ -331,7 +340,6 @@ function renderCollections() {
   const wrap = $("coll-list");
   wrap.hidden = state.tab !== "coll";
   const colls = state.collections || [];
-  $("count-coll").textContent = colls.length ? `(${colls.length})` : "";
   $("coll-empty").hidden = !(state.tab === "coll" && state.collections && !colls.length);
   wrap.replaceChildren();
   for (const c of colls) {
