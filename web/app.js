@@ -28,6 +28,9 @@ const KINDS = {
 
 const SITE_LABELS = { yuancang: "源仓", yck: "源仓库", yiove: "Yiove" };
 
+// site -> book|sub, so a site chip in the 合集 view can come back
+const KINDS_MAP_BY_SITE = { yuancang: "book", yck: "book", yiove: "book" };
+
 const PAGE = 60;
 const state = {
   tab: "book",
@@ -228,6 +231,10 @@ function renderSiteFilter() {
         // the 合集 chip switches to the collections view (no entry selection)
         switchTab("coll");
         return;
+      }
+      if (state.tab === "coll") {
+        // in the collection view, a site chip returns to the book/sub list
+        switchTab(value === "all" ? "book" : KINDS_MAP_BY_SITE[value]);
       }
       state.site = value;
       renderSiteFilter();
