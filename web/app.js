@@ -150,6 +150,7 @@ async function load(kind) {
   let lastPaint = 0;
   try {
     const index = await loadIndex();
+    renderSiteFilter();
     const files = index[kind] || [];
     const items = [];
     for (let n = 0; n < files.length; n++) {
@@ -202,7 +203,12 @@ function itemId(kind, entry, index) {
 
 function renderSiteFilter() {
   const wrap = $("site-filter");
-  const sites = [...new Set(state.data[state.tab].map((r) => r.site))];
+  const data = state.data[state.tab];
+  // before the (hundreds of MB of) data finishes downloading, index.json
+  // already lists every site that has chunks, so the chips render right away
+  const sites = data.length
+    ? [...new Set(data.map((r) => r.site))]
+    : [...new Set(((state.index && state.index[state.tab]) || []).map((f) => f.site))];
   wrap.hidden = sites.length < 2;
   wrap.replaceChildren();
   if (sites.length < 2) return;
@@ -380,6 +386,7 @@ function switchTab(tab) {
   state.site = "all";
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === tab));
   renderStatus();
+  renderSiteFilter();
   applyFilter();
   load(tab);
 }
