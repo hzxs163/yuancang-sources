@@ -13,11 +13,12 @@
     <nav class="tabs" role="tablist">
       <button data-tab="book" class="tab active" role="tab">书源 <span class="count" id="count-book"></span></button>
       <button data-tab="sub" class="tab" role="tab">订阅源 <span class="count" id="count-sub"></span></button>
+      <button data-tab="coll" class="tab" role="tab">合集 <span class="count" id="count-coll"></span></button>
     </nav>
   </div>
 </header>
 <main class="wrap">
-  <div class="toolbar">
+  <div class="toolbar" id="toolbar">
     <input id="search" type="search" placeholder="搜索名称、地址或分组…" autocomplete="off">
     <button class="btn" id="select-toggle" type="button">全选</button>
   </div>
@@ -35,6 +36,8 @@
 
   <ul class="list" id="list"></ul>
   <div id="sentinel" class="sentinel"></div>
+  <ul class="list" id="coll-list" hidden></ul>
+  <p class="empty" id="coll-empty" hidden>暂无合集</p>
   <div class="status" id="loading" hidden>
     <span class="spinner" aria-hidden="true"></span>
     <span id="loading-text">正在下载数据…</span>

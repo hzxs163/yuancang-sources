@@ -537,6 +537,67 @@ def write_outputs(valid, suspects, invalid, counters, stats):
     save_json(report_path, report, indent=1)
 
 
+def write_collections(pool, catalog):
+    """Curated collections (pool records with section="collection") as their
+    own importable units: coll-<site>-<id>-NN.json chunk files in the same
+    JSON Lines format as the site chunks, listed in web/data/collections.json.
+    The viewer shows them under its 合集 tab and /coll/<id>.json serves the
+    merged array. Invalid entries are dropped and byte-identical ones merged,
+    but different rules for the same source are all kept (the site-wide
+    one-entry-per-url question is deliberately still open). Only the yiove
+    process holds collection records today, so rewriting the whole file here
+    cannot drop another site's collections.
+    """
+    # a shrunk or removed collection must not leave stale chunk files behind
+    for site in sorted({rec.get("site") for rec in pool.values()
+                        if rec.get("section") == "collection"}):
+        for old in os.listdir(WEB_DATA_DIR):
+            if old.startswith(f"coll-{site}-") and old.endswith(".json"):
+                os.remove(os.path.join(WEB_DATA_DIR, old))
+    listings = []
+    for key, rec in pool.items():
+        if rec.get("section") != "collection" or catalog.get(key, {}).get("orphaned_at"):
+            continue
+        site = rec.get("site") or SITE
+        coll_id = re.sub(r"[^0-9A-Za-z-]", "", str(rec.get("source_id") or ""))
+        if not coll_id:
+            continue
+        kind = rec.get("kind") or "book"
+        entries, seen_hash = [], set()
+        for entry in rec.get("entries") or []:
+            if validate_entry(kind, entry)[0] == 0:
+                continue
+            h = content_hash(entry)
+            if h in seen_hash:
+                continue
+            seen_hash.add(h)
+            entries.append(entry)
+        if not entries:
+            continue
+        chunks, cur, size = [], [], 0
+        for entry in entries:
+            line = json.dumps(entry, ensure_ascii=False)
+            if cur and size + len(line.encode("utf-8")) > CHUNK_MAX_BYTES:
+                chunks.append(cur)
+                cur, size = [], 0
+            cur.append(line)
+            size += len(line.encode("utf-8")) + 2  # comma + newline
+        if cur:
+            chunks.append(cur)
+        files = []
+        for n, chunk in enumerate(chunks):
+            name = f"coll-{site}-{coll_id}-{n:02d}.json"
+            tmp = os.path.join(WEB_DATA_DIR, name) + ".tmp"
+            with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+                f.write(",\n".join(chunk) + "\n")
+            os.replace(tmp, os.path.join(WEB_DATA_DIR, name))
+            files.append(name)
+        listings.append({"site": site, "id": coll_id, "name": catalog.get(key, {}).get("name") or coll_id,
+                         "count": len(entries), "files": files})
+    save_json(os.path.join(WEB_DATA_DIR, "collections.json"), listings)
+    return len(listings)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)

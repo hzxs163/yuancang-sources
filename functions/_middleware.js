@@ -13,11 +13,11 @@ function timingSafeEqual(a, b) {
 }
 
 export async function onRequest({ request, env, next }) {
-  // Import links (/entry/..., /multi/... and /all/...) are fetched by the
+  // Import links (/entry/..., /multi/..., /all/... and /coll/...) are fetched by the
   // reader app, which cannot send a password; the data itself is public in
   // the repository.
   const path = new URL(request.url).pathname;
-  if (path.startsWith("/entry/") || path.startsWith("/multi/") || path.startsWith("/all/")) {
+  if (path.startsWith("/entry/") || path.startsWith("/multi/") || path.startsWith("/all/") || path.startsWith("/coll/")) {
     return next();
   }
 

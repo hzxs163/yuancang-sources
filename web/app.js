@@ -34,6 +34,7 @@ const state = {
   site: "all",
   index: null,
   data: { book: [], sub: [] },
+  collections: null,
   filtered: [],
   shown: 0,
   selected: new Set(),
@@ -228,6 +229,7 @@ function renderSiteFilter() {
 }
 
 function applyFilter() {
+  if (state.tab === "coll") return;
   const k = KINDS[state.tab];
   const q = state.query.trim().toLowerCase();
   state.filtered = state.data[state.tab].map((rec, index) => ({ item: rec.entry, rec, index }))
@@ -246,6 +248,7 @@ function applyFilter() {
 }
 
 function renderMore() {
+  if (state.tab === "coll") return;
   const k = KINDS[state.tab];
   const slice = state.filtered.slice(state.shown, state.shown + PAGE);
   const frag = document.createDocumentFragment();
@@ -312,6 +315,65 @@ function renderMore() {
   state.shown += slice.length;
 }
 
+/* the 合集 tab: curated bundles the crawler exports as standalone units.
+ * collections.json is a few KB, so this tab is instant - no bulk download. */
+async function loadCollections() {
+  if (state.collections) return;
+  try {
+    state.collections = await fetchJson(`${WEB_DATA}/collections.json`, () => {});
+  } catch {
+    state.collections = [];
+  }
+  renderCollections();
+}
+
+function renderCollections() {
+  const wrap = $("coll-list");
+  wrap.hidden = state.tab !== "coll";
+  const colls = state.collections || [];
+  $("count-coll").textContent = colls.length ? `(${colls.length})` : "";
+  $("coll-empty").hidden = !(state.tab === "coll" && state.collections && !colls.length);
+  wrap.replaceChildren();
+  for (const c of colls) {
+    const li = document.createElement("li");
+    li.className = "item";
+
+    const body = document.createElement("div");
+    body.className = "item-body";
+    const name = document.createElement("div");
+    name.className = "item-name";
+    name.textContent = c.name || c.id;
+    const meta = document.createElement("div");
+    meta.className = "item-url";
+    meta.textContent = `${c.count} 条 · ${SITE_LABELS[c.site] || c.site}`;
+    body.append(name, meta);
+
+    // like the entry rows: the reader fetches this URL itself, so it works
+    // without the site password
+    const url = `${location.origin}/coll/${c.id}.json`;
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+    const copy = document.createElement("button");
+    copy.className = "btn";
+    copy.type = "button";
+    copy.textContent = "复制";
+    copy.addEventListener("click", () => copyText(url).then(() => toast("已复制地址")));
+    const download = document.createElement("a");
+    download.className = "btn";
+    download.textContent = "下载";
+    download.href = url;
+    download.download = (c.name || c.id).replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 50) + ".json";
+    const open = document.createElement("a");
+    open.className = "btn";
+    open.textContent = "导入";
+    open.href = KINDS.book.scheme + encodeURIComponent(url);
+    actions.append(copy, download, open);
+
+    li.append(body, actions);
+    wrap.append(li);
+  }
+}
+
 function updateCounts() {
   for (const kind of ["book", "sub"]) {
     const el = $(`count-${kind}`);
@@ -334,6 +396,8 @@ function allFilteredSelected() {
 }
 
 function updateSelectToggle() {
+  // the coll tab has no per-entry selection; KINDS has no entry for it either
+  if (state.tab === "coll") return;
   $("select-toggle").textContent = allFilteredSelected() ? "取消" : "全选";
 }
 
@@ -385,6 +449,25 @@ function switchTab(tab) {
   state.tab = tab;
   state.site = "all";
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === tab));
+  if (tab === "coll") {
+    // no search/site filter/batch bar: a collection imports as a whole unit
+    $("toolbar").hidden = true;
+    $("site-filter").hidden = true;
+    $("batchbar").hidden = true;
+    $("list").hidden = true;
+    $("sentinel").hidden = true;
+    $("empty").hidden = true;
+    $("loading").hidden = true;
+    $("error").hidden = true;
+    renderCollections();
+    loadCollections();
+    return;
+  }
+  $("toolbar").hidden = false;
+  $("list").hidden = false;
+  $("sentinel").hidden = false;
+  $("coll-list").hidden = true;
+  $("coll-empty").hidden = true;
   renderStatus();
   renderSiteFilter();
   applyFilter();

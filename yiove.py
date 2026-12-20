@@ -254,6 +254,7 @@ def main(argv=None):
     if not args.dry_run and not args.limit:
         valid, suspects, invalid, stats = y.dedupe_and_validate(pool, catalog)
         counters["invalid_entries_pruned"] = y.prune_invalid(pool)
+        counters["collections_written"] = y.write_collections(pool, catalog)
         y.write_outputs(valid, suspects, invalid, counters, stats)
         checkpoint()
         log("exported: " + json.dumps(stats.get(SITE, {}), ensure_ascii=False))
