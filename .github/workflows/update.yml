@@ -130,3 +130,26 @@ jobs:
       - name: Save yuancang results
         if: always()
         run: bash .github/save.sh yuancang
+
+      - name: Restore yiove pool
+        uses: actions/cache/restore@v4
+        with:
+          path: state/pool-yiove.jsonl
+          key: pool-yiove-jsonl-${{ github.run_id }}
+          restore-keys: |
+            pool-yiove-jsonl-
+
+      - name: Crawl Yiove
+        run: python yiove.py ${{ inputs.refresh && '--refresh' || '' }}
+
+      - name: Save yiove pool
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: state/pool-yiove.jsonl
+          key: pool-yiove-jsonl-${{ github.run_id }}
+
+      - name: Save yiove results
+        if: always()
+        run: bash .github/save.sh yiove

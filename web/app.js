@@ -26,7 +26,7 @@ const KINDS = {
   },
 };
 
-const SITE_LABELS = { yuancang: "源仓", yck: "源仓库" };
+const SITE_LABELS = { yuancang: "源仓", yck: "源仓库", yiove: "Yiove" };
 
 const PAGE = 60;
 const state = {

@@ -1,12 +1,13 @@
 # yuancang-sources
 
-定时抓取两个书源站点的**书源**和**订阅源**，自动去重、校验后用 GitHub Actions 每日更新，
+定时抓取书源站点的**书源**和**订阅源**，自动去重、校验后用 GitHub Actions 每日更新，
 产出可直接导入「阅读 / Legado」的 JSON 列表：
 
 - [源仓 yuancang.cc](https://yuancang.cc)：`yuancang.py`，接口抓取（category 1 书源 / 3 订阅源）
 - [源仓库 yck2027.vip](https://www.yck2027.vip/yuedu/index/index.html)：`yck.py`，网页抓取（书源 / 书源合集 / 订阅源 / 订阅源合集）
+- [Yiove 书源仓库 shuyuan.yiove.com](https://shuyuan.yiove.com)：`yiove.py`，接口抓取（全量书源接口 + 书源合集）
 
-两个站点的结果分别去重、分别输出；同一个源在两个站都出现时会保留两份。
+各站点的结果分别去重、分别输出；同一个源在多个站都出现时会保留多份。
 
 ## 产出
 
@@ -19,7 +20,7 @@
 `output/booksource-<site>.json`、`output/subscribe-<site>.json` 仍会在运行时生成（本地调试用），
 但**不提交进仓库**：全量数据可达数百 MB，超过 GitHub 单文件 100 MB 限制。
 
-`<site>` 为 `yuancang` 或 `yck`。在 Legado 里：书源 → 右上角 → 从网络导入，填
+`<site>` 为 `yuancang`、`yck` 或 `yiove`。在 Legado 里：书源 → 右上角 → 从网络导入，填
 
 - 全部书源：`https://myyd.pages.dev/all/booksource.json`（订阅源为 `/all/subscribe.json`）
 - 单站点：`https://myyd.pages.dev/all/booksource.json?site=yck`（或 `?site=yuancang`）
@@ -28,7 +29,7 @@
 
 ## 处理流程
 
-每个站点一个独立进程（`yck.py`、`yuancang.py`），各用自己的池子和目录，互不占内存：
+每个站点一个独立进程（`yck.py`、`yuancang.py`、`yiove.py`），各用自己的池子和目录，互不占内存：
 
 1. **抓取列表**：翻页到最后一页为止
    - 源仓：`GET /api/v1/sources?category_id=1|3`（每页 100）
@@ -36,6 +37,7 @@
 2. **增量抓取内容**（每条是一个 Legado 源 JSON 数组，一个文件可能含多条源）
    - 源仓：`GET /api/v1/sources/{id}/content`
    - 源仓库：`GET /yuedu/<section>/json/id/<id>.json`
+   - Yiove：`GET /import/book-sources/{page}-100`（全量条目一次 100 条，约 321 页；逐条接口 `/shuyuan/book-source/{id}` 内容相同但 3 万多次请求会被限流）；合集走 `/import/book-source-collection/{id}`
    - `state/catalog-<site>.json`（提交进仓库）记录已抓条目，`state/pool-<site>.jsonl`（放 Actions 缓存，JSONL 逐行存取）保存解析结果
    - 只重新拉取新出现的、有变化的或上次失败的条目；从站点下架的条目继续保留，不再请求
    - 缓存缺失时自动全量抓取；`--refresh` 或 Actions 手动触发的 refresh 选项可强制全量
@@ -76,6 +78,8 @@ python yuancang.py --limit 50 --dry-run
 | `YUANCANG_RATE_LIMIT` | 源仓每分钟请求上限（默认 90，站点限 100） |
 | `YCK_BASE_URL` | 覆盖源仓库地址（默认 `https://www.yck2027.vip`） |
 | `YCK_RATE_LIMIT` | 源仓库每分钟请求上限（默认 150） |
+| `YIOVE_BASE_URL` | 覆盖 Yiove 接口地址（默认 `https://shuyuan-api.yiove.com`） |
+| `YIOVE_RATE_LIMIT` | Yiove 每分钟请求上限（默认 60） |
 
 ## 前端页面（CF Pages）
 
