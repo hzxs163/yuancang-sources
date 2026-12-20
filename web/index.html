@@ -8,17 +8,15 @@
 </head>
 <body>
 <header class="top">
-  <div class="wrap">
+  <div class="wrap top-row">
     <h1>源仓书源合集</h1>
-    <p class="sub" id="updated">每日自动更新</p>
+    <nav class="tabs" role="tablist">
+      <button data-tab="book" class="tab active" role="tab">书源 <span class="count" id="count-book"></span></button>
+      <button data-tab="sub" class="tab" role="tab">订阅源 <span class="count" id="count-sub"></span></button>
+    </nav>
   </div>
 </header>
 <main class="wrap">
-  <nav class="tabs" role="tablist">
-    <button data-tab="book" class="tab active" role="tab">书源 <span class="count" id="count-book"></span></button>
-    <button data-tab="sub" class="tab" role="tab">订阅源 <span class="count" id="count-sub"></span></button>
-  </nav>
-
   <div class="toolbar">
     <input id="search" type="search" placeholder="搜索名称、地址或分组…" autocomplete="off">
     <label class="check-all"><input type="checkbox" id="select-filtered"> 全选当前</label>
