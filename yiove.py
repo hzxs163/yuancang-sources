@@ -47,6 +47,8 @@ SITE = "yiove"
 WORKERS = 4
 RETRIES = 8
 TIMEOUT = 30
+# one collection can be 20k+ entries; 30s times out mid-body
+COLLECTION_TIMEOUT = int(os.environ.get("YIOVE_COLLECTION_TIMEOUT", "180"))
 PAGE_SIZE = 100
 # a checkpoint rewrites the whole pool, and Yiove's entries are big (~32k of
 # them), so it runs far less often than the other sites' every-100
@@ -64,14 +66,14 @@ def log(msg):
     y.log(f"[yiove] {msg}")
 
 
-def get_json(path, limiter=LIMITER):
+def get_json(path, limiter=LIMITER, timeout=TIMEOUT):
     url = BASE + path
     last = None
     for attempt in range(RETRIES):
         limiter.acquire()
         req = urllib.request.Request(url, headers={"User-Agent": y.USER_AGENT})
         try:
-            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             last = exc
@@ -119,7 +121,9 @@ def fetch_page(page):
 def fetch_collection(coll):
     """Entries of one curated collection, or ([], error)."""
     coll_id = coll.get("id")
-    detail = get_json(f"/import/book-source-collection/{coll_id}")
+    # collections can carry 20k+ entries and take far longer than a bulk page
+    detail = get_json(f"/import/book-source-collection/{coll_id}",
+                      timeout=COLLECTION_TIMEOUT)
     if detail is None:
         return [], "unavailable"
     return y.parse_content(json.dumps(detail))
@@ -213,7 +217,10 @@ def main(argv=None):
     # so every page must be walked to see all collections.
     coll_list = []
     for pageno in range(1, 100):
-        listing = get_json(f"/shuyuan/book-source-collections?page={pageno}&page_size=50") or {}
+        listing = get_json(f"/shuyuan/book-source-collections?page={pageno}&page_size=50")
+        if listing is None:
+            log(f"collection page {pageno}: fetch failed")
+            break
         items = listing.get("items") if isinstance(listing, dict) else listing
         if not items:
             break
