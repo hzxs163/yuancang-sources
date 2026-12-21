@@ -70,7 +70,7 @@ jobs:
       - name: Crawl yck2027.vip
         id: crawl-yck
         continue-on-error: true
-        run: python yck.py ${{ inputs.refresh && '--refresh' || '' }}
+        run: python yck.py ${{ inputs.refresh && '--refresh' || '' }} | tee crawl-yck.log
 
       - name: Save yck pool
         if: always()
@@ -123,7 +123,7 @@ jobs:
         env:
           YUANCANG_ACCOUNT: ${{ secrets.YUANCANG_ACCOUNT }}
           YUANCANG_PASSWORD: ${{ secrets.YUANCANG_PASSWORD }}
-        run: python yuancang.py ${{ inputs.refresh && '--refresh' || '' }}
+        run: python yuancang.py ${{ inputs.refresh && '--refresh' || '' }} | tee crawl-yuancang.log
 
       - name: Save yuancang pool
         if: always()
@@ -148,7 +148,7 @@ jobs:
       - name: Crawl Yiove
         id: crawl-yiove
         continue-on-error: true
-        run: python yiove.py ${{ inputs.refresh && '--refresh' || '' }}
+        run: python yiove.py ${{ inputs.refresh && '--refresh' || '' }} | tee crawl-yiove.log
 
       - name: Save yiove pool
         if: always()
@@ -161,3 +161,26 @@ jobs:
       - name: Save yiove results
         if: always() && steps.crawl-yiove.outcome == 'success'
         run: bash .github/save.sh yiove
+
+      # The crawlers end each run with a line like
+      #   源仓：本次更新 2 条（复用 6640 条）
+      # Surface those on the run's Summary page.
+      - name: Update summary
+        if: always()
+        env:
+          YCK_OUTCOME: ${{ steps.crawl-yck.outcome }}
+          YUANCANG_OUTCOME: ${{ steps.crawl-yuancang.outcome }}
+          YIOVE_OUTCOME: ${{ steps.crawl-yiove.outcome }}
+        run: |
+          {
+            echo "## 更新摘要"
+            echo
+            echo '```'
+            for f in crawl-yck.log crawl-yuancang.log crawl-yiove.log; do
+              [ -f "$f" ] && grep -E '(源仓|源仓库|Yiove)：本次更新' "$f" || true
+            done
+            for pair in "源仓库:$YCK_OUTCOME" "源仓:$YUANCANG_OUTCOME" "Yiove:$YIOVE_OUTCOME"; do
+              if [ "${pair#*:}" = "failure" ]; then echo "${pair%%:*}：本次运行失败，已保留上次数据"; fi
+            done
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

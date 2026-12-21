@@ -95,6 +95,24 @@ def log(msg):
     print(f"[{datetime.now(timezone.utc).strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
+def log_summary(site_label, counters, extra=""):
+    """One human-readable line per site, e.g.
+    源仓：本次更新 2 条（复用 6640 条，失败 1 条）
+    """
+    parts = [f"本次更新 {counters.get('fetched', 0)} 条"]
+    if counters.get("reused"):
+        parts.append(f"复用 {counters['reused']} 条")
+    if counters.get("failed"):
+        parts.append(f"失败 {counters['failed']} 条")
+    if counters.get("orphaned_kept"):
+        parts.append(f"已下架保留 {counters['orphaned_kept']} 条")
+    if counters.get("invalid_entries_pruned"):
+        parts.append(f"剔除无效 {counters['invalid_entries_pruned']} 条")
+    if extra:
+        parts.append(extra)
+    log(f"{site_label}：{parts[0]}" + (f"（{'，'.join(parts[1:])}）" if len(parts) > 1 else ""))
+
+
 def now_iso():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -657,6 +675,10 @@ def main(argv=None):
         write_outputs(valid, suspects, invalid, counters, stats)
         checkpoint()
     log("done: " + json.dumps({**counters, **stats}, ensure_ascii=False))
+    log_summary("源仓",
+                counters,
+                f"有效书源 {stats.get(SITE, {}).get('valid', {}).get('书源', 0)} 条、"
+                f"有效订阅源 {stats.get(SITE, {}).get('valid', {}).get('订阅源', 0)} 条")
     return 0
 
 

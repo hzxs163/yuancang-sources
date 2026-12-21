@@ -279,6 +279,8 @@ def main(argv=None):
     else:
         log("not exporting (dry-run or --limit)")
     log("done: " + json.dumps(counters, ensure_ascii=False))
+    y.log_summary("Yiove", counters,
+                  f"合集 {counters.get('collections_written', 0)} 个")
     return 0
 
 

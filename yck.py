@@ -199,6 +199,7 @@ def main(argv=None):
         y.save_pool(POOL_PATH, pool)
         log("exported: " + json.dumps(stats.get(SITE, {}), ensure_ascii=False))
     log("done: " + json.dumps(counters, ensure_ascii=False))
+    y.log_summary("源仓库", counters)
     return 0
 
 
