@@ -276,11 +276,20 @@ def load_json(path, default):
     return default
 
 
+# Compact by default: the default separators (", ", ": ") add ~20-30% to
+# files of tens of thousands of entries. Every consumer (Legado, the Worker
+# functions, the viewer) parses JSON, so no one needs the spaces.
+def dumps(obj, indent=None):
+    if indent is None:
+        return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps(obj, ensure_ascii=False, indent=indent, sort_keys=True)
+
+
 def save_json(path, data, indent=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=indent, sort_keys=indent is not None)
+        f.write(dumps(data, indent))
     os.replace(tmp, path)
 
 
@@ -303,7 +312,7 @@ def save_pool(path, pool):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
         for k, v in pool.items():
-            f.write(json.dumps({"k": k, "v": v}, ensure_ascii=False) + "\n")
+            f.write(dumps({"k": k, "v": v}) + "\n")
     os.replace(tmp, path)
 
 
@@ -498,7 +507,7 @@ def write_web_chunks(valid):
         for kind, items in kinds.items():
             chunks, cur, size = [], [], 0
             for it in items:
-                line = json.dumps(it["entry"], ensure_ascii=False)
+                line = dumps(it["entry"])
                 if cur and size + len(line.encode("utf-8")) > CHUNK_MAX_BYTES:
                     chunks.append(cur)
                     cur, size = [], 0
@@ -519,7 +528,7 @@ def write_outputs(valid, suspects, invalid, counters, stats):
     os.makedirs(OUT_DIR, exist_ok=True)
     for site, kinds in valid.items():
         for kind, items in kinds.items():
-            save_json(out_file(kind, site), [i["entry"] for i in items], indent=1)
+            save_json(out_file(kind, site), [i["entry"] for i in items])
     write_web_chunks(valid)
 
     report_path = os.path.join(OUT_DIR, "report.json")
@@ -576,7 +585,7 @@ def write_collections(pool, catalog):
             continue
         chunks, cur, size = [], [], 0
         for entry in entries:
-            line = json.dumps(entry, ensure_ascii=False)
+            line = dumps(entry)
             if cur and size + len(line.encode("utf-8")) > CHUNK_MAX_BYTES:
                 chunks.append(cur)
                 cur, size = [], 0

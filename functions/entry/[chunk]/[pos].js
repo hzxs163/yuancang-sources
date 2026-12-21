@@ -50,7 +50,8 @@ export async function onRequestGet({ params, env, request }) {
   if (!res.ok || !res.body) return new Response("chunk not found", { status: 404 });
   let line = await entryAt(res, pos);
   if (line === null) return new Response("entry not found", { status: 404 });
-  // every line but the last carries the comma that separates it from the next
+  // tolerate CRLF, then drop the comma separating this line from the next
+  line = line.replace(/\r$/, "");
   if (line.endsWith(",")) line = line.slice(0, -1);
   return new Response(`[${line}]`, {
     headers: { "Content-Type": "application/json; charset=utf-8" },

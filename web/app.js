@@ -85,7 +85,8 @@ async function fetchJson(url, onProgress) {
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt) await new Promise((r) => setTimeout(r, attempt * 3000));
     try {
-      const res = await fetch(url);
+      // include cookies/basic auth: the Pages site is password protected
+      const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error(`${url.split("/").pop()}: HTTP ${res.status}`);
       if (!res.body) return await res.json();
       const reader = res.body.getReader();
@@ -119,11 +120,13 @@ async function fetchJsonl(url, onProgress) {
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt) await new Promise((r) => setTimeout(r, attempt * 3000));
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error(`${url.split("/").pop()}: HTTP ${res.status}`);
       const text = await res.text();
       const out = [];
       for (let line of text.split("\n")) {
+        // tolerate CRLF: a trailing \r is not JSON whitespace to JSON.parse
+        line = line.replace(/\r$/, "");
         if (!line) continue;
         // each line except the last carries the comma separating it from the next
         if (line.endsWith(",")) line = line.slice(0, -1);

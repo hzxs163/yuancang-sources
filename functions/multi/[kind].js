@@ -89,8 +89,9 @@ export async function onRequestGet({ params, env, request }) {
         const res = await env.ASSETS.fetch(new URL(`/data/${chunk}`, request.url));
         if (!res.ok || !res.body) throw new Error(`chunk missing: ${chunk}`);
         for await (const line of linesAt(res.body, positions)) {
-          // every line but the last carries the comma separating it from the next
-          const entry = line.endsWith(",") ? line.slice(0, -1) : line;
+          // tolerate CRLF, then drop the comma separating this line from the next
+          const clean = line.replace(/\r$/, "");
+          const entry = clean.endsWith(",") ? clean.slice(0, -1) : clean;
           await writer.write(enc.encode((first ? "" : ",") + entry));
           first = false;
         }

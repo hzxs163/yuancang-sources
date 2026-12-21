@@ -65,7 +65,11 @@ jobs:
             echo "no legacy pool in cache; yck will do a full crawl"
           fi
 
+      # one site failing must not skip the remaining sites; its own steps
+      # still see the failure (success() is false for them)
       - name: Crawl yck2027.vip
+        id: crawl-yck
+        continue-on-error: true
         run: python yck.py ${{ inputs.refresh && '--refresh' || '' }}
 
       - name: Save yck pool
@@ -78,7 +82,7 @@ jobs:
 
       # Commit right after each crawl so finished work survives a later failure.
       - name: Save yck results
-        if: always()
+        if: always() && steps.crawl-yck.outcome == 'success'
         run: bash .github/save.sh yck
 
       - name: Restore yuancang pool
@@ -114,6 +118,8 @@ jobs:
           fi
 
       - name: Crawl yuancang.cc
+        id: crawl-yuancang
+        continue-on-error: true
         env:
           YUANCANG_ACCOUNT: ${{ secrets.YUANCANG_ACCOUNT }}
           YUANCANG_PASSWORD: ${{ secrets.YUANCANG_PASSWORD }}
@@ -128,7 +134,7 @@ jobs:
           key: pool-yuancang-jsonl-${{ github.run_id }}
 
       - name: Save yuancang results
-        if: always()
+        if: always() && steps.crawl-yuancang.outcome == 'success'
         run: bash .github/save.sh yuancang
 
       - name: Restore yiove pool
@@ -140,6 +146,8 @@ jobs:
             pool-yiove-jsonl-
 
       - name: Crawl Yiove
+        id: crawl-yiove
+        continue-on-error: true
         run: python yiove.py ${{ inputs.refresh && '--refresh' || '' }}
 
       - name: Save yiove pool
@@ -151,5 +159,5 @@ jobs:
           key: pool-yiove-jsonl-${{ github.run_id }}
 
       - name: Save yiove results
-        if: always()
+        if: always() && steps.crawl-yiove.outcome == 'success'
         run: bash .github/save.sh yiove
