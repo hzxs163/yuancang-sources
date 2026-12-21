@@ -7,6 +7,55 @@
 // as https://user:pass@host/, and fetch() refuses such URLs
 const WEB_DATA = `${location.origin}/data`;
 
+/* Data chunks are hundreds of MB, so they are kept in IndexedDB and only
+ * downloaded again when the server's ETag differs (a 304 check costs no
+ * body bytes). The page shows cached data immediately, then re-checks in
+ * the background and silently swaps in newer data. */
+const DB_NAME = "yuancang-data";
+const DB_STORE = "files";
+
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) return reject(new Error("no indexedDB"));
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(DB_STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function idbRequest(req) {
+  return new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGet(key) {
+  try {
+    const db = await idbOpen();
+    const tx = db.transaction(DB_STORE, "readonly");
+    const value = await idbRequest(tx.objectStore(DB_STORE).get(key));
+    db.close();
+    return value || null;
+  } catch {
+    return null;  // private mode or old browser: cache simply unavailable
+  }
+}
+
+async function idbSet(key, value) {
+  try {
+    const db = await idbOpen();
+    const tx = db.transaction(DB_STORE, "readwrite");
+    tx.objectStore(DB_STORE).put(value, key);
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  } catch {}
+}
+
 const KINDS = {
   book: {
     label: "书源",
@@ -143,40 +192,110 @@ async function fetchJsonl(url, onProgress) {
 async function loadIndex() {
   if (!state.index) {
     state.index = await fetchJson(`${WEB_DATA}/index.json`, () => {});
+    // drop cached chunks the index no longer references (renamed or removed)
+    const live = new Set([...state.index.book, ...state.index.sub, ...(state.index.coll || [])].map((f) => f.file));
+    const db = await idbOpen().catch(() => null);
+    if (db) {
+      const tx = db.transaction(DB_STORE, "readwrite");
+      const store = tx.objectStore(DB_STORE);
+      const keys = await idbRequest(store.getAllKeys());
+      for (const key of keys) {
+        if (/^(book|sub)-/.test(key) && !live.has(key)) store.delete(key);
+      }
+      db.close();
+    }
   }
   return state.index;
+}
+
+function parseJsonl(text, file) {
+  const out = [];
+  for (let line of text.split("\n")) {
+    // tolerate CRLF: a trailing \r is not JSON whitespace to JSON.parse
+    line = line.replace(/\r$/, "");
+    if (!line) continue;
+    // each line except the last carries the comma separating it from the next
+    if (line.endsWith(",")) line = line.slice(0, -1);
+    try {
+      out.push(JSON.parse(line));
+    } catch (err) {
+      throw new Error(`${file}: ${err.message}`);
+    }
+  }
+  return out;
+}
+
+// one chunk from IndexedDB, or downloaded (and cached) when missing or changed
+async function chunkText(file, { etagOnly = false } = {}) {
+  const cached = await idbGet(file);
+  const headers = {};
+  if (cached && cached.etag) headers["If-None-Match"] = cached.etag;
+  const res = await fetch(`${WEB_DATA}/${file}`, { headers, credentials: "include" });
+  if (res.status === 304 && cached) return { text: cached.text, changed: false };
+  if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`);
+  if (etagOnly) return { text: cached ? cached.text : null, changed: true };
+  const text = await res.text();
+  await idbSet(file, { etag: res.headers.get("ETag"), text, saved: Date.now() });
+  return { text, changed: true };
+}
+
+function setData(kind, files, texts) {
+  const items = [];
+  files.forEach(({ site, file }, n) => {
+    const chunk = parseJsonl(texts[n], file);
+    chunk.forEach((entry, pos) => items.push({ entry, chunk: file, pos, site }));
+  });
+  state.data[kind] = items;
+  renderSiteFilter();
+  updateCounts();
+  if (state.tab === kind) applyFilter();
+}
+
+function showDataNote(msg) {
+  const el = $("data-note");
+  el.hidden = !msg;
+  el.textContent = msg || "";
 }
 
 async function load(kind) {
   if (state.data[kind].length || state.loading[kind]) return;
   state.loading[kind] = true;
   state.error[kind] = null;
-  state.progress[kind] = "";
   renderStatus();
   updateCounts();
-  let lastPaint = 0;
   try {
     const index = await loadIndex();
     renderSiteFilter();
     const files = index[kind] || [];
-    const items = [];
-    for (let n = 0; n < files.length; n++) {
-      const { site, file } = files[n];
-      const chunk = await fetchJsonl(`${WEB_DATA}/${file}`, (got, total) => {
-        state.progress[kind] = `${n + 1}/${files.length} 块` +
-          (total ? ` ${fmtBytes(got)} / ${fmtBytes(total)}` : "");
-        // repaint at most a few times per second while downloading
-        if (Date.now() - lastPaint > 250) {
-          lastPaint = Date.now();
-          renderStatus();
-        }
-      });
-      if (Array.isArray(chunk)) {
-        chunk.forEach((entry, pos) => items.push({ entry, chunk: file, pos, site }));
-      }
+
+    // 1. show what the browser already has, without waiting for the network
+    const cached = await Promise.all(files.map((f) => idbGet(f.file)));
+    if (cached.every(Boolean)) {
+      setData(kind, files, cached.map((c) => c.text));
+      showDataNote(`已显示浏览器缓存的数据（${files.length} 块），正在后台检查更新…`);
+      state.loading[kind] = false;
+      renderStatus();
+    } else {
+      state.progress[kind] = "首次打开需下载一次，之后从浏览器缓存秒显";
+      renderStatus();
     }
-    state.data[kind] = items;
-    renderSiteFilter();
+
+    // 2. re-check every chunk in the background, swap in whatever changed.
+    // Rebuild the list once at the end: rebuilding per changed chunk would
+    // re-parse every entry dozens of times and freeze the page.
+    const texts = cached.map((c) => (c ? c.text : null));
+    let changed = 0;
+    for (let n = 0; n < files.length; n++) {
+      const { text, changed: isNew } = await chunkText(files[n].file, { etagOnly: !!cached[n] });
+      if (!isNew) continue;
+      changed++;
+      texts[n] = text;
+    }
+    if (changed && texts.every(Boolean)) setData(kind, files, texts);
+    if (cached.every(Boolean)) {
+      showDataNote(changed ? `已在后台更新 ${changed} 块数据` : "数据已是最新");
+      setTimeout(() => showDataNote(""), changed ? 8000 : 4000);
+    }
   } catch (err) {
     state.error[kind] = String((err && err.message) || err);
   } finally {
