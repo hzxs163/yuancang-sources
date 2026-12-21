@@ -557,12 +557,9 @@ def write_collections(pool, catalog):
     process holds collection records today, so rewriting the whole file here
     cannot drop another site's collections.
     """
-    # a shrunk or removed collection must not leave stale chunk files behind
-    for site in sorted({rec.get("site") for rec in pool.values()
-                        if rec.get("section") == "collection"}):
-        for old in os.listdir(WEB_DATA_DIR):
-            if old.startswith(f"coll-{site}-") and old.endswith(".json"):
-                os.remove(os.path.join(WEB_DATA_DIR, old))
+    # a shrunk or removed collection must not leave stale chunk files behind,
+    # but a failed sweep must not wipe working ones: only rewrite when at
+    # least one collection was exported this time (see below)
     listings = []
     for key, rec in pool.items():
         if rec.get("section") != "collection" or catalog.get(key, {}).get("orphaned_at"):
@@ -603,7 +600,22 @@ def write_collections(pool, catalog):
             files.append(name)
         listings.append({"site": site, "id": coll_id, "name": catalog.get(key, {}).get("name") or coll_id,
                          "count": len(entries), "files": files})
-    save_json(os.path.join(WEB_DATA_DIR, "collections.json"), listings)
+
+    collections_path = os.path.join(WEB_DATA_DIR, "collections.json")
+    if not listings:
+        # the sweep exported nothing (fetch failures, empty pool restore):
+        # keep the last good collections instead of replacing them with []
+        log("no collections exported this run - keeping the existing collections.json")
+        return 0
+
+    # a shrunk or removed collection must not leave stale chunk files behind,
+    # but files just written this run must survive
+    keep = {name for c in listings for name in c["files"]}
+    for site in sorted({c["site"] for c in listings}):
+        for old in os.listdir(WEB_DATA_DIR):
+            if old.startswith(f"coll-{site}-") and old.endswith(".json") and old not in keep:
+                os.remove(os.path.join(WEB_DATA_DIR, old))
+    save_json(collections_path, listings)
     return len(listings)
 
 

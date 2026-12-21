@@ -232,8 +232,12 @@ def main(argv=None):
             catalog[key].pop("orphaned_at", None)
             continue
         entries, err = fetch_collection(coll)
-        pool[key] = {"kind": "book", "site": SITE, "section": "collection",
-                     "source_id": coll_id, "entries": entries or [], "error": err}
+        if err and old.get("entries"):
+            # a failed refetch must not wipe a working collection
+            pool[key] = {**old, "error": err}
+        else:
+            pool[key] = {"kind": "book", "site": SITE, "section": "collection",
+                         "source_id": coll_id, "entries": entries or [], "error": err}
         catalog[key] = {"section": "collection", "kind": "book", "source_id": coll_id,
                         "name": coll.get("name"), "total": coll.get("total"),
                         "fetched_at": y.now_iso()}
