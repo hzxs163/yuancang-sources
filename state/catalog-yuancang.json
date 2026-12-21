@@ -3346,11 +3346,11 @@
   "updated_at": "2026-09-10T12:45:49Z"
  },
  "10707": {
-  "download_count": 63,
-  "fetched_at": "2026-12-19T02:49:47Z",
+  "download_count": 66,
+  "fetched_at": "2026-12-21T03:08:50Z",
   "kind": "book",
   "name": "十八书屋",
-  "updated_at": "2026-09-26T02:31:16Z"
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "10708": {
   "download_count": 45,
@@ -5958,10 +5958,10 @@
  },
  "1132": {
   "download_count": 110,
-  "fetched_at": "2026-12-20T11:22:40Z",
+  "fetched_at": "2026-12-21T03:08:54Z",
   "kind": "book",
-  "name": "📂玄幻文学",
-  "updated_at": "2026-12-20T02:30:47Z"
+  "name": "📖玄幻文学",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "11322": {
   "download_count": 100,
@@ -6041,11 +6041,11 @@
   "updated_at": "2026-09-19T14:15:14Z"
  },
  "11361": {
-  "download_count": 36,
-  "fetched_at": "2026-12-19T02:51:50Z",
+  "download_count": 37,
+  "fetched_at": "2026-12-21T03:08:50Z",
   "kind": "book",
   "name": "你的地址",
-  "updated_at": "2026-09-10T12:45:00Z"
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "11363": {
   "download_count": 42,
@@ -6938,10 +6938,10 @@
  },
  "1155": {
   "download_count": 149,
-  "fetched_at": "2026-12-20T11:22:39Z",
+  "fetched_at": "2026-12-21T03:08:54Z",
   "kind": "book",
-  "name": "⚡📂奇书网",
-  "updated_at": "2026-12-20T02:30:50Z"
+  "name": "奇书网",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "11550": {
   "download_count": 37,
@@ -8050,18 +8050,18 @@
   "updated_at": "2026-11-07T02:30:43Z"
  },
  "11790": {
-  "download_count": 197,
-  "fetched_at": "2026-12-19T02:41:50Z",
+  "download_count": 203,
+  "fetched_at": "2026-12-21T03:08:49Z",
   "kind": "book",
   "name": "抖音小说(douyinxs.com)20260919",
-  "updated_at": "2026-12-15T02:31:00Z"
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "11791": {
-  "download_count": 307,
-  "fetched_at": "2026-12-20T11:17:40Z",
+  "download_count": 312,
+  "fetched_at": "2026-12-21T03:08:49Z",
   "kind": "book",
-  "name": "📂速读谷",
-  "updated_at": "2026-12-20T02:30:46Z"
+  "name": "伪速读谷²",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "11793": {
   "download_count": 180,
@@ -8148,11 +8148,11 @@
   "updated_at": "2026-12-10T02:33:50Z"
  },
  "11804": {
-  "download_count": 150,
-  "fetched_at": "2026-12-19T02:41:49Z",
+  "download_count": 155,
+  "fetched_at": "2026-12-21T03:08:49Z",
   "kind": "book",
-  "name": "独步小说",
-  "updated_at": "2026-11-01T02:30:43Z"
+  "name": "独步小说网",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "11805": {
   "download_count": 202,
@@ -8981,11 +8981,11 @@
   "updated_at": "2026-11-12T02:30:54Z"
  },
  "1192": {
-  "download_count": 119,
-  "fetched_at": "2026-12-19T03:37:46Z",
+  "download_count": 121,
+  "fetched_at": "2026-12-21T03:08:54Z",
   "kind": "book",
-  "name": "R 圣墟小说网🐶",
-  "updated_at": "2026-11-28T02:31:27Z"
+  "name": "圣墟小说网",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "11920": {
   "download_count": 69,
@@ -9373,11 +9373,11 @@
   "updated_at": "2026-11-28T02:30:41Z"
  },
  "11970": {
-  "download_count": 108,
-  "fetched_at": "2026-12-19T02:39:54Z",
+  "download_count": 110,
+  "fetched_at": "2026-12-21T03:08:49Z",
   "kind": "book",
   "name": "小黄书",
-  "updated_at": "2026-11-12T02:31:00Z"
+  "updated_at": "2026-12-21T02:30:20Z"
  },
  "11971": {
   "download_count": 87,
@@ -11158,11 +11158,11 @@
   "updated_at": "2026-10-16T02:31:00Z"
  },
  "12211": {
-  "download_count": 164,
-  "fetched_at": "2026-12-19T02:37:49Z",
+  "download_count": 170,
+  "fetched_at": "2026-12-21T03:08:49Z",
   "kind": "book",
-  "name": "快眼看书🥈",
-  "updated_at": "2026-12-10T02:33:53Z"
+  "name": "快眼看书botaodz",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "12212": {
   "download_count": 160,
@@ -12068,11 +12068,11 @@
   "updated_at": "2026-10-19T02:31:24Z"
  },
  "12335": {
-  "download_count": 293,
-  "fetched_at": "2026-12-19T02:36:46Z",
+  "download_count": 300,
+  "fetched_at": "2026-12-21T03:08:49Z",
   "kind": "book",
-  "name": "⚡📂笔趣阁xin",
-  "updated_at": "2026-11-11T02:30:46Z"
+  "name": "笔趣阁xin",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "12336": {
   "download_count": 273,
@@ -13937,11 +13937,11 @@
   "updated_at": "2026-12-15T02:31:00Z"
  },
  "12578": {
-  "download_count": 276,
-  "fetched_at": "2026-12-19T02:35:53Z",
+  "download_count": 280,
+  "fetched_at": "2026-12-21T03:07:58Z",
   "kind": "book",
   "name": "天空书屋(m.tkshuw.com)",
-  "updated_at": "2026-12-15T02:31:00Z"
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "12579": {
   "download_count": 295,
@@ -14140,11 +14140,11 @@
   "updated_at": "2026-11-27T02:30:38Z"
  },
  "12604": {
-  "download_count": 271,
-  "fetched_at": "2026-12-19T02:35:51Z",
+  "download_count": 276,
+  "fetched_at": "2026-12-21T03:07:58Z",
   "kind": "book",
   "name": "书本书 V2",
-  "updated_at": "2026-12-15T02:31:01Z"
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "12605": {
   "download_count": 265,
@@ -15057,11 +15057,11 @@
   "updated_at": "2026-12-20T02:30:46Z"
  },
  "12729": {
-  "download_count": 470,
-  "fetched_at": "2026-12-19T08:44:24Z",
+  "download_count": 479,
+  "fetched_at": "2026-12-21T03:07:58Z",
   "kind": "book",
   "name": "txt520小说网",
-  "updated_at": "2026-12-15T02:31:02Z"
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "1273": {
   "download_count": 279,
@@ -15169,11 +15169,11 @@
   "updated_at": "2026-12-18T02:31:35Z"
  },
  "12743": {
-  "download_count": 852,
-  "fetched_at": "2026-12-20T11:16:44Z",
+  "download_count": 855,
+  "fetched_at": "2026-12-21T03:07:58Z",
   "kind": "book",
-  "name": "📂⚡九霄中文网",
-  "updated_at": "2026-12-20T02:30:45Z"
+  "name": "☁️九霄中文网 v2",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "12744": {
   "download_count": 884,
@@ -15750,11 +15750,11 @@
   "updated_at": "2026-12-14T02:30:49Z"
  },
  "12821": {
-  "download_count": 739,
-  "fetched_at": "2026-12-19T08:43:26Z",
+  "download_count": 767,
+  "fetched_at": "2026-12-21T03:07:58Z",
   "kind": "book",
-  "name": "笔趣365",
-  "updated_at": "2026-11-25T02:30:14Z"
+  "name": "笔趣阁biquge365",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "12822": {
   "download_count": 729,
@@ -16079,11 +16079,11 @@
   "updated_at": "2026-12-07T02:32:02Z"
  },
  "12880": {
-  "download_count": 377,
-  "fetched_at": "2026-12-20T11:16:43Z",
+  "download_count": 382,
+  "fetched_at": "2026-12-21T03:07:58Z",
   "kind": "book",
-  "name": "📂4399小说",
-  "updated_at": "2026-12-20T02:30:43Z"
+  "name": "4399小说",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "12881": {
   "download_count": 399,
@@ -16415,11 +16415,11 @@
   "updated_at": "2026-12-20T02:30:45Z"
  },
  "12924": {
-  "download_count": 432,
-  "fetched_at": "2026-12-20T11:16:40Z",
+  "download_count": 443,
+  "fetched_at": "2026-12-21T03:07:58Z",
   "kind": "book",
-  "name": "📂女神小说",
-  "updated_at": "2026-12-20T02:30:45Z"
+  "name": "女神小说",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "12925": {
   "download_count": 431,
@@ -16751,11 +16751,11 @@
   "updated_at": "2026-12-11T02:30:21Z"
  },
  "12968": {
-  "download_count": 353,
-  "fetched_at": "2026-12-20T11:16:38Z",
+  "download_count": 364,
+  "fetched_at": "2026-12-21T03:07:58Z",
   "kind": "book",
-  "name": "📂91文学网",
-  "updated_at": "2026-12-20T02:30:43Z"
+  "name": "91文学网",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "12969": {
   "download_count": 338,
@@ -16779,11 +16779,11 @@
   "updated_at": "2026-12-11T02:30:32Z"
  },
  "12971": {
-  "download_count": 366,
-  "fetched_at": "2026-12-20T11:15:48Z",
+  "download_count": 377,
+  "fetched_at": "2026-12-21T03:07:57Z",
   "kind": "book",
-  "name": "🎨松子漫画",
-  "updated_at": "2026-12-20T02:30:43Z"
+  "name": "松子漫画",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "12972": {
   "download_count": 367,
@@ -16800,11 +16800,11 @@
   "updated_at": "2026-12-11T02:30:45Z"
  },
  "12974": {
-  "download_count": 361,
-  "fetched_at": "2026-12-20T11:15:48Z",
+  "download_count": 372,
+  "fetched_at": "2026-12-21T03:07:57Z",
   "kind": "book",
-  "name": "📂爱书网",
-  "updated_at": "2026-12-20T02:30:43Z"
+  "name": "爱书网",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "12975": {
   "download_count": 379,
@@ -16933,11 +16933,11 @@
   "updated_at": "2026-12-11T02:35:07Z"
  },
  "12991": {
-  "download_count": 657,
-  "fetched_at": "2026-12-20T11:15:48Z",
+  "download_count": 730,
+  "fetched_at": "2026-12-21T03:07:57Z",
   "kind": "book",
-  "name": "📂台灣小說網 简体版",
-  "updated_at": "2026-12-20T02:30:43Z"
+  "name": "台灣小說網 简体版",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "12992": {
   "download_count": 839,
@@ -16954,18 +16954,18 @@
   "updated_at": "2026-12-20T02:30:43Z"
  },
  "12994": {
-  "download_count": 985,
-  "fetched_at": "2026-12-20T11:15:47Z",
+  "download_count": 1081,
+  "fetched_at": "2026-12-21T03:07:57Z",
   "kind": "book",
-  "name": "🔞春色书阁",
-  "updated_at": "2026-12-20T02:30:44Z"
+  "name": "春色书阁",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "12995": {
-  "download_count": 651,
-  "fetched_at": "2026-12-20T11:15:47Z",
+  "download_count": 720,
+  "fetched_at": "2026-12-21T03:07:57Z",
   "kind": "book",
-  "name": "📂快文学(移动)",
-  "updated_at": "2026-12-20T02:30:44Z"
+  "name": "快文学(移动)",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "12996": {
   "download_count": 650,
@@ -17443,12 +17443,75 @@
   "name": "🍅大灰狼聚合5.11.14(vip完全版)",
   "updated_at": "2026-12-20T02:30:25Z"
  },
+ "13057": {
+  "download_count": 3,
+  "fetched_at": "2026-12-21T03:07:57Z",
+  "kind": "book",
+  "name": "®️爱丽丝书屋（路四修）看注释！",
+  "updated_at": "2026-12-21T02:30:23Z"
+ },
+ "13058": {
+  "download_count": 0,
+  "fetched_at": "2026-12-21T03:07:57Z",
+  "kind": "book",
+  "name": "错层小说网",
+  "updated_at": "2026-12-21T02:30:30Z"
+ },
+ "13059": {
+  "download_count": 0,
+  "fetched_at": "2026-12-21T03:07:57Z",
+  "kind": "book",
+  "name": "新暖才文学网",
+  "updated_at": "2026-12-21T02:30:30Z"
+ },
  "1306": {
   "download_count": 326,
   "fetched_at": "2026-12-19T03:35:54Z",
   "kind": "book",
   "name": "🔰 御宅屋2_yuzhai.co",
   "updated_at": "2026-09-26T02:31:28Z"
+ },
+ "13060": {
+  "download_count": 0,
+  "fetched_at": "2026-12-21T03:07:57Z",
+  "kind": "book",
+  "name": "下书看",
+  "updated_at": "2026-12-21T02:30:30Z"
+ },
+ "13061": {
+  "download_count": 1,
+  "fetched_at": "2026-12-21T03:07:57Z",
+  "kind": "book",
+  "name": "小說狂人czbooks.net",
+  "updated_at": "2026-12-21T02:30:31Z"
+ },
+ "13062": {
+  "download_count": 0,
+  "fetched_at": "2026-12-21T03:07:57Z",
+  "kind": "book",
+  "name": "新百强小说.mu x",
+  "updated_at": "2026-12-21T02:30:31Z"
+ },
+ "13063": {
+  "download_count": 0,
+  "fetched_at": "2026-12-21T03:07:57Z",
+  "kind": "book",
+  "name": "笔趣塔/炫书网",
+  "updated_at": "2026-12-21T02:30:31Z"
+ },
+ "13064": {
+  "download_count": 0,
+  "fetched_at": "2026-12-21T03:07:57Z",
+  "kind": "book",
+  "name": "秋叶楼/平板电子书网",
+  "updated_at": "2026-12-21T02:30:31Z"
+ },
+ "13065": {
+  "download_count": 1,
+  "fetched_at": "2026-12-21T03:07:57Z",
+  "kind": "book",
+  "name": "鲲弩小说",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "1307": {
   "download_count": 333,
@@ -17521,11 +17584,11 @@
   "updated_at": "2026-11-12T02:31:07Z"
  },
  "1317": {
-  "download_count": 347,
-  "fetched_at": "2026-12-20T11:21:47Z",
+  "download_count": 351,
+  "fetched_at": "2026-12-21T03:08:54Z",
   "kind": "book",
-  "name": "⚡📂笔趣阁",
-  "updated_at": "2026-12-20T02:30:53Z"
+  "name": "新笔趣阁7",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "1318": {
   "download_count": 395,
@@ -17710,11 +17773,11 @@
   "updated_at": "2026-12-20T02:30:48Z"
  },
  "1344": {
-  "download_count": 252,
-  "fetched_at": "2026-12-19T03:35:50Z",
+  "download_count": 253,
+  "fetched_at": "2026-12-21T03:08:54Z",
   "kind": "book",
   "name": "笔仙阁网（发现）",
-  "updated_at": "2026-11-12T02:31:15Z"
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "1345": {
   "download_count": 255,
@@ -17788,10 +17851,10 @@
  },
  "1355": {
   "download_count": 263,
-  "fetched_at": "2026-12-20T11:21:45Z",
+  "fetched_at": "2026-12-21T03:08:54Z",
   "kind": "book",
-  "name": "⚡📂云轩阁小说网",
-  "updated_at": "2026-12-20T02:30:56Z"
+  "name": "云轩阁小说网",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "1356": {
   "download_count": 241,
@@ -17886,10 +17949,10 @@
  },
  "1369": {
   "download_count": 219,
-  "fetched_at": "2026-12-20T11:21:45Z",
+  "fetched_at": "2026-12-21T03:08:54Z",
   "kind": "book",
-  "name": "⚡📂梦想文学",
-  "updated_at": "2026-12-20T02:30:46Z"
+  "name": "梦想家文学",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "1370": {
   "download_count": 263,
@@ -18109,11 +18172,11 @@
   "updated_at": "2026-12-10T02:33:52Z"
  },
  "140": {
-  "download_count": 1109,
-  "fetched_at": "2026-12-19T03:45:49Z",
+  "download_count": 1192,
+  "fetched_at": "2026-12-21T03:08:56Z",
   "kind": "book",
-  "name": "🔞爱丽丝书屋（API版）（大肥鱼修复登录版）",
-  "updated_at": "2026-12-16T02:30:19Z"
+  "name": "爱丽丝书屋",
+  "updated_at": "2026-12-21T02:30:19Z"
  },
  "1400": {
   "download_count": 495,
@@ -18340,11 +18403,11 @@
   "updated_at": "2026-11-08T02:30:34Z"
  },
  "1433": {
-  "download_count": 340,
-  "fetched_at": "2026-12-19T03:34:50Z",
+  "download_count": 343,
+  "fetched_at": "2026-12-21T03:08:54Z",
   "kind": "book",
   "name": "笔趣阁biqige",
-  "updated_at": "2026-09-19T14:15:14Z"
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "1434": {
   "download_count": 315,
@@ -18361,11 +18424,11 @@
   "updated_at": "2026-12-20T02:30:54Z"
  },
  "1436": {
-  "download_count": 349,
-  "fetched_at": "2026-12-19T03:34:50Z",
+  "download_count": 351,
+  "fetched_at": "2026-12-21T03:08:53Z",
   "kind": "book",
-  "name": "完本阁🎃",
-  "updated_at": "2026-09-19T14:15:14Z"
+  "name": "完本阁",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "1437": {
   "download_count": 420,
@@ -19019,11 +19082,11 @@
   "updated_at": "2026-12-15T02:31:04Z"
  },
  "1606": {
-  "download_count": 52,
-  "fetched_at": "2026-12-19T03:33:50Z",
+  "download_count": 53,
+  "fetched_at": "2026-12-21T03:08:53Z",
   "kind": "book",
-  "name": "龙腾小说🎃",
-  "updated_at": "2026-11-28T02:31:29Z"
+  "name": "🥭龙腾小说",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "1607": {
   "download_count": 88,
@@ -19103,11 +19166,11 @@
   "updated_at": "2026-11-12T02:31:06Z"
  },
  "187": {
-  "download_count": 589,
-  "fetched_at": "2026-12-20T11:24:41Z",
+  "download_count": 592,
+  "fetched_at": "2026-12-21T03:08:56Z",
   "kind": "book",
-  "name": "📂⚡落霞小说",
-  "updated_at": "2026-12-20T02:30:56Z"
+  "name": "🍊落霞小说",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "194": {
   "download_count": 393,
@@ -19236,11 +19299,11 @@
   "updated_at": "2026-11-12T02:30:53Z"
  },
  "245": {
-  "download_count": 564,
-  "fetched_at": "2026-12-20T11:24:41Z",
+  "download_count": 572,
+  "fetched_at": "2026-12-21T03:08:56Z",
   "kind": "book",
-  "name": "⚡📂笔趣阁",
-  "updated_at": "2026-12-20T02:30:57Z"
+  "name": "笔趣阁(byqg.cc)",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "249": {
   "download_count": 433,
@@ -19916,10 +19979,10 @@
  },
  "3682": {
   "download_count": 118,
-  "fetched_at": "2026-12-20T11:21:39Z",
+  "fetched_at": "2026-12-21T03:08:53Z",
   "kind": "book",
-  "name": "📂小版主",
-  "updated_at": "2026-12-20T02:30:51Z"
+  "name": "📃小版主",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "3683": {
   "download_count": 56,
@@ -22001,11 +22064,11 @@
   "updated_at": "2026-09-19T14:15:16Z"
  },
  "4043": {
-  "download_count": 61,
-  "fetched_at": "2026-12-19T03:29:52Z",
+  "download_count": 66,
+  "fetched_at": "2026-12-21T03:08:53Z",
   "kind": "book",
-  "name": "🔞 烈火中文",
-  "updated_at": "2026-11-12T02:30:59Z"
+  "name": "烈火中文网",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "4044": {
   "download_count": 40,
@@ -22316,11 +22379,11 @@
   "updated_at": "2026-09-19T14:15:16Z"
  },
  "4095": {
-  "download_count": 63,
-  "fetched_at": "2026-12-19T03:29:47Z",
+  "download_count": 65,
+  "fetched_at": "2026-12-21T03:08:53Z",
   "kind": "book",
-  "name": "破万卷🔞",
-  "updated_at": "2026-10-16T02:31:13Z"
+  "name": "破万卷(修复)",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "4096": {
   "download_count": 34,
@@ -23786,11 +23849,11 @@
   "updated_at": "2026-10-16T02:31:13Z"
  },
  "4382": {
-  "download_count": 125,
-  "fetched_at": "2026-12-20T11:20:46Z",
+  "download_count": 127,
+  "fetched_at": "2026-12-21T03:08:53Z",
   "kind": "book",
-  "name": "🔞52书库",
-  "updated_at": "2026-12-20T02:30:48Z"
+  "name": "52书库",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "4383": {
   "download_count": 30,
@@ -26383,11 +26446,11 @@
   "updated_at": "2026-09-19T14:15:18Z"
  },
  "4856": {
-  "download_count": 92,
-  "fetched_at": "2026-12-20T11:20:45Z",
+  "download_count": 93,
+  "fetched_at": "2026-12-21T03:08:53Z",
   "kind": "book",
-  "name": "📂⚡轩宇阅读",
-  "updated_at": "2026-12-20T02:30:57Z"
+  "name": "轩宇阅读",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "4857": {
   "download_count": 39,
@@ -26446,11 +26509,11 @@
   "updated_at": "2026-09-19T14:15:18Z"
  },
  "4867": {
-  "download_count": 33,
-  "fetched_at": "2026-12-19T03:22:55Z",
+  "download_count": 34,
+  "fetched_at": "2026-12-21T03:08:52Z",
   "kind": "book",
-  "name": "精品小说",
-  "updated_at": "2026-09-19T14:15:18Z"
+  "name": "精品小说网",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "4868": {
   "download_count": 37,
@@ -27048,11 +27111,11 @@
   "updated_at": "2026-09-19T14:15:18Z"
  },
  "4964": {
-  "download_count": 43,
-  "fetched_at": "2026-12-19T03:22:46Z",
+  "download_count": 46,
+  "fetched_at": "2026-12-21T03:08:52Z",
   "kind": "book",
-  "name": "台湾笔🪜",
-  "updated_at": "2026-09-19T14:15:18Z"
+  "name": "笔趣阁TW",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "4965": {
   "download_count": 42,
@@ -28504,11 +28567,11 @@
   "updated_at": "2026-12-14T02:31:26Z"
  },
  "5161": {
-  "download_count": 104,
-  "fetched_at": "2026-12-19T03:19:55Z",
+  "download_count": 105,
+  "fetched_at": "2026-12-21T03:08:52Z",
   "kind": "book",
   "name": "搬山人小说网",
-  "updated_at": "2026-12-15T02:31:01Z"
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "5162": {
   "download_count": 40,
@@ -28918,10 +28981,10 @@
  },
  "5219": {
   "download_count": 65,
-  "fetched_at": "2026-12-20T11:19:46Z",
+  "fetched_at": "2026-12-21T03:08:52Z",
   "kind": "book",
-  "name": "📂五八书阁",
-  "updated_at": "2026-12-20T02:30:55Z"
+  "name": "五八书阁",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "5220": {
   "download_count": 50,
@@ -29204,11 +29267,11 @@
   "updated_at": "2026-12-10T02:33:53Z"
  },
  "5258": {
-  "download_count": 57,
-  "fetched_at": "2026-12-19T03:18:54Z",
+  "download_count": 58,
+  "fetched_at": "2026-12-21T03:08:52Z",
   "kind": "book",
   "name": "渣女小说",
-  "updated_at": "2026-09-19T14:15:19Z"
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "5259": {
   "download_count": 109,
@@ -29471,10 +29534,10 @@
  },
  "5294": {
   "download_count": 85,
-  "fetched_at": "2026-12-20T11:19:43Z",
+  "fetched_at": "2026-12-21T03:08:52Z",
   "kind": "book",
-  "name": "📂万相书城",
-  "updated_at": "2026-12-20T02:30:54Z"
+  "name": "🔰 万象书城吧",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "5295": {
   "download_count": 73,
@@ -29968,10 +30031,10 @@
  },
  "5361": {
   "download_count": 96,
-  "fetched_at": "2026-12-20T11:19:42Z",
+  "fetched_at": "2026-12-21T03:08:52Z",
   "kind": "book",
-  "name": "📂看书",
-  "updated_at": "2026-12-20T02:30:55Z"
+  "name": "看书网",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "5362": {
   "download_count": 79,
@@ -31444,11 +31507,11 @@
   "updated_at": "2026-09-21T02:30:39Z"
  },
  "5562": {
-  "download_count": 51,
-  "fetched_at": "2026-12-19T03:16:52Z",
+  "download_count": 54,
+  "fetched_at": "2026-12-21T03:08:52Z",
   "kind": "book",
-  "name": "🎃久久小说网🎃",
-  "updated_at": "2026-12-10T02:33:52Z"
+  "name": "久久小说网",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "5563": {
   "download_count": 34,
@@ -32579,10 +32642,10 @@
  },
  "5714": {
   "download_count": 50,
-  "fetched_at": "2026-12-19T03:14:55Z",
+  "fetched_at": "2026-12-21T03:08:52Z",
   "kind": "book",
   "name": "成人小说网",
-  "updated_at": "2026-09-21T02:30:43Z"
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "5715": {
   "download_count": 49,
@@ -32677,10 +32740,10 @@
  },
  "5727": {
   "download_count": 56,
-  "fetched_at": "2026-12-20T11:18:44Z",
+  "fetched_at": "2026-12-21T03:08:52Z",
   "kind": "book",
-  "name": "📂⚡言情小说",
-  "updated_at": "2026-12-20T02:30:57Z"
+  "name": "言情小说阁",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "5728": {
   "download_count": 46,
@@ -33117,11 +33180,11 @@
   "updated_at": "2026-09-19T14:15:20Z"
  },
  "5786": {
-  "download_count": 52,
-  "fetched_at": "2026-12-20T11:18:43Z",
+  "download_count": 54,
+  "fetched_at": "2026-12-21T03:08:52Z",
   "kind": "book",
-  "name": "⚡📂新笔趣阁",
-  "updated_at": "2026-12-20T02:30:48Z"
+  "name": "新笔趣阁",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "5787": {
   "download_count": 59,
@@ -33250,11 +33313,11 @@
   "updated_at": "2026-10-19T02:31:29Z"
  },
  "5803": {
-  "download_count": 82,
-  "fetched_at": "2026-12-20T11:18:43Z",
+  "download_count": 83,
+  "fetched_at": "2026-12-21T03:08:52Z",
   "kind": "book",
-  "name": "🔞耽美小说网",
-  "updated_at": "2026-12-20T02:30:44Z"
+  "name": "耽美小说网",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "5804": {
   "download_count": 40,
@@ -34104,11 +34167,11 @@
   "updated_at": "2026-10-22T02:30:32Z"
  },
  "592": {
-  "download_count": 307,
-  "fetched_at": "2026-12-20T11:23:47Z",
+  "download_count": 316,
+  "fetched_at": "2026-12-21T03:08:56Z",
   "kind": "book",
-  "name": "🔞海棠书屋",
-  "updated_at": "2026-12-20T02:30:58Z"
+  "name": "海棠书屋",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "5920": {
   "download_count": 40,
@@ -34216,11 +34279,11 @@
   "updated_at": "2026-09-26T02:31:22Z"
  },
  "5934": {
-  "download_count": 32,
-  "fetched_at": "2026-12-19T03:12:52Z",
+  "download_count": 33,
+  "fetched_at": "2026-12-21T03:08:51Z",
   "kind": "book",
   "name": "三月天",
-  "updated_at": "2026-09-19T14:15:21Z"
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "5935": {
   "download_count": 35,
@@ -35547,10 +35610,10 @@
  },
  "612": {
   "download_count": 189,
-  "fetched_at": "2026-12-20T11:23:46Z",
+  "fetched_at": "2026-12-21T03:08:56Z",
   "kind": "book",
-  "name": "📂⚡速读谷",
-  "updated_at": "2026-12-20T02:30:57Z"
+  "name": "速读谷",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "6120": {
   "download_count": 128,
@@ -36246,11 +36309,11 @@
   "updated_at": "2026-09-19T14:15:21Z"
  },
  "622": {
-  "download_count": 196,
-  "fetched_at": "2026-12-19T03:43:46Z",
+  "download_count": 201,
+  "fetched_at": "2026-12-21T03:08:56Z",
   "kind": "book",
-  "name": "🚬 第一版主i12",
-  "updated_at": "2026-10-16T02:31:11Z"
+  "name": "第一版主i12bz.net📙",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "6220": {
   "download_count": 64,
@@ -36673,11 +36736,11 @@
   "updated_at": "2026-12-10T02:33:50Z"
  },
  "628": {
-  "download_count": 223,
-  "fetched_at": "2026-12-20T11:23:46Z",
+  "download_count": 225,
+  "fetched_at": "2026-12-21T03:08:56Z",
   "kind": "book",
-  "name": "🔞肉文屋",
-  "updated_at": "2026-12-20T02:30:49Z"
+  "name": "肉文屋",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "6280": {
   "download_count": 87,
@@ -36813,11 +36876,11 @@
   "updated_at": "2026-11-12T02:31:00Z"
  },
  "6299": {
-  "download_count": 118,
-  "fetched_at": "2026-12-19T03:08:55Z",
+  "download_count": 121,
+  "fetched_at": "2026-12-21T03:08:51Z",
   "kind": "book",
-  "name": "奇怪小说",
-  "updated_at": "2026-12-14T02:30:49Z"
+  "name": "夜天连小说",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "63": {
   "download_count": 993,
@@ -37464,11 +37527,11 @@
   "updated_at": "2026-12-14T02:30:51Z"
  },
  "6384": {
-  "download_count": 83,
-  "fetched_at": "2026-12-19T03:08:46Z",
+  "download_count": 86,
+  "fetched_at": "2026-12-21T03:08:51Z",
   "kind": "book",
-  "name": "PO18文学#27",
-  "updated_at": "2026-10-30T02:31:30Z"
+  "name": "📱言情手机站",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "6385": {
   "download_count": 90,
@@ -37660,11 +37723,11 @@
   "updated_at": "2026-09-19T14:15:22Z"
  },
  "641": {
-  "download_count": 106,
-  "fetched_at": "2026-12-19T03:42:54Z",
+  "download_count": 108,
+  "fetched_at": "2026-12-21T03:08:56Z",
   "kind": "book",
   "name": "哎呦文学",
-  "updated_at": "2026-09-19T14:15:12Z"
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "6410": {
   "download_count": 56,
@@ -37885,10 +37948,10 @@
  },
  "6440": {
   "download_count": 51,
-  "fetched_at": "2026-12-20T11:18:37Z",
+  "fetched_at": "2026-12-21T03:08:51Z",
   "kind": "book",
-  "name": "📂51小说网",
-  "updated_at": "2026-12-20T02:30:44Z"
+  "name": "51小说网",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "6441": {
   "download_count": 61,
@@ -38542,11 +38605,11 @@
   "updated_at": "2026-09-19T14:15:22Z"
  },
  "653": {
-  "download_count": 210,
-  "fetched_at": "2026-12-20T11:23:45Z",
+  "download_count": 212,
+  "fetched_at": "2026-12-21T03:08:56Z",
   "kind": "book",
-  "name": "📂⚡过期杂志",
-  "updated_at": "2026-12-20T02:30:58Z"
+  "name": "过期杂志",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "6530": {
   "download_count": 82,
@@ -39123,11 +39186,11 @@
   "updated_at": "2026-09-19T14:15:22Z"
  },
  "6624": {
-  "download_count": 32,
-  "fetched_at": "2026-12-19T03:05:52Z",
+  "download_count": 33,
+  "fetched_at": "2026-12-21T03:08:51Z",
   "kind": "book",
-  "name": "🧸格格党小说❄️",
-  "updated_at": "2026-09-19T14:15:23Z"
+  "name": "格格党小说",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "6625": {
   "download_count": 33,
@@ -40201,11 +40264,11 @@
   "updated_at": "2026-11-12T02:30:54Z"
  },
  "678": {
-  "download_count": 109,
-  "fetched_at": "2026-12-20T11:23:44Z",
+  "download_count": 110,
+  "fetched_at": "2026-12-21T03:08:55Z",
   "kind": "book",
-  "name": "📂⚡福书网吧",
-  "updated_at": "2026-12-20T02:30:50Z"
+  "name": "福书网",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "6780": {
   "download_count": 34,
@@ -40390,11 +40453,11 @@
   "updated_at": "2026-09-19T14:15:23Z"
  },
  "6805": {
-  "download_count": 31,
-  "fetched_at": "2026-12-19T03:03:53Z",
+  "download_count": 33,
+  "fetched_at": "2026-12-21T03:08:51Z",
   "kind": "book",
   "name": "辣书库",
-  "updated_at": "2026-09-19T14:15:23Z"
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "6806": {
   "download_count": 29,
@@ -40495,11 +40558,11 @@
   "updated_at": "2026-12-10T02:33:52Z"
  },
  "682": {
-  "download_count": 332,
-  "fetched_at": "2026-12-20T11:23:44Z",
+  "download_count": 336,
+  "fetched_at": "2026-12-21T03:08:55Z",
   "kind": "book",
-  "name": "⚡📂顶点小说",
-  "updated_at": "2026-12-20T02:30:58Z"
+  "name": "顶点小说",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "6821": {
   "download_count": 33,
@@ -40846,10 +40909,10 @@
  },
  "6869": {
   "download_count": 38,
-  "fetched_at": "2026-12-20T11:17:46Z",
+  "fetched_at": "2026-12-21T03:08:51Z",
   "kind": "book",
-  "name": "📂⚡笔迷读",
-  "updated_at": "2026-12-20T02:30:52Z"
+  "name": "笔迷读",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "687": {
   "download_count": 139,
@@ -41825,11 +41888,11 @@
   "updated_at": "2026-09-19T14:15:23Z"
  },
  "7004": {
-  "download_count": 117,
-  "fetched_at": "2026-12-20T11:17:46Z",
+  "download_count": 123,
+  "fetched_at": "2026-12-21T03:08:51Z",
   "kind": "book",
-  "name": "🔞海棠文学",
-  "updated_at": "2026-12-20T02:30:47Z"
+  "name": "🎀海棠文学",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "7005": {
   "download_count": 44,
@@ -42406,11 +42469,11 @@
   "updated_at": "2026-09-19T14:15:24Z"
  },
  "7086": {
-  "download_count": 47,
-  "fetched_at": "2026-12-19T03:00:55Z",
+  "download_count": 49,
+  "fetched_at": "2026-12-21T03:08:50Z",
   "kind": "book",
-  "name": "稻草人书屋 dcrbk.com",
-  "updated_at": "2026-12-10T02:33:51Z"
+  "name": "稻草人书屋",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "7087": {
   "download_count": 36,
@@ -42903,11 +42966,11 @@
   "updated_at": "2026-09-19T14:15:24Z"
  },
  "7155": {
-  "download_count": 69,
-  "fetched_at": "2026-12-19T03:00:48Z",
+  "download_count": 74,
+  "fetched_at": "2026-12-21T03:08:50Z",
   "kind": "book",
   "name": "经典书库",
-  "updated_at": "2026-12-15T02:31:04Z"
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "7156": {
   "download_count": 169,
@@ -43309,11 +43372,11 @@
   "updated_at": "2026-09-19T14:15:24Z"
  },
  "7211": {
-  "download_count": 34,
-  "fetched_at": "2026-12-19T02:59:52Z",
+  "download_count": 35,
+  "fetched_at": "2026-12-21T03:08:50Z",
   "kind": "book",
   "name": "笔趣阁cdemc",
-  "updated_at": "2026-09-19T14:15:24Z"
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "7212": {
   "download_count": 28,
@@ -43365,11 +43428,11 @@
   "updated_at": "2026-09-19T14:15:24Z"
  },
  "722": {
-  "download_count": 212,
-  "fetched_at": "2026-12-20T11:23:42Z",
+  "download_count": 214,
+  "fetched_at": "2026-12-21T03:08:55Z",
   "kind": "book",
-  "name": "🔞PO文学",
-  "updated_at": "2026-12-20T02:30:44Z"
+  "name": "PO文学",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "7220": {
   "download_count": 60,
@@ -43393,11 +43456,11 @@
   "updated_at": "2026-10-30T02:31:26Z"
  },
  "7223": {
-  "download_count": 27,
-  "fetched_at": "2026-12-19T02:59:51Z",
+  "download_count": 28,
+  "fetched_at": "2026-12-21T03:08:50Z",
   "kind": "book",
-  "name": "精选小说",
-  "updated_at": "2026-09-19T14:15:24Z"
+  "name": "精选小说书",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "7224": {
   "download_count": 28,
@@ -44066,10 +44129,10 @@
  },
  "732": {
   "download_count": 119,
-  "fetched_at": "2026-12-20T11:23:42Z",
+  "fetched_at": "2026-12-21T03:08:55Z",
   "kind": "book",
-  "name": "📂⚡顶点中文",
-  "updated_at": "2026-12-20T02:30:56Z"
+  "name": "顶点中文[修复]",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "7320": {
   "download_count": 28,
@@ -45871,11 +45934,11 @@
   "updated_at": "2026-11-12T02:31:12Z"
  },
  "758": {
-  "download_count": 119,
-  "fetched_at": "2026-12-20T11:23:41Z",
+  "download_count": 120,
+  "fetched_at": "2026-12-21T03:08:55Z",
   "kind": "book",
-  "name": "🎭全本同人小说网",
-  "updated_at": "2026-12-20T02:30:53Z"
+  "name": "全本同人小说网",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "7580": {
   "download_count": 46,
@@ -46369,10 +46432,10 @@
  },
  "765": {
   "download_count": 113,
-  "fetched_at": "2026-12-20T11:23:40Z",
+  "fetched_at": "2026-12-21T03:08:55Z",
   "kind": "book",
-  "name": "📂⚡三八小说",
-  "updated_at": "2026-12-20T02:30:54Z"
+  "name": "三八小说",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "7650": {
   "download_count": 77,
@@ -48846,11 +48909,11 @@
   "updated_at": "2026-09-19T14:15:27Z"
  },
  "826": {
-  "download_count": 240,
-  "fetched_at": "2026-12-20T11:22:48Z",
+  "download_count": 241,
+  "fetched_at": "2026-12-21T03:08:54Z",
   "kind": "book",
-  "name": "📂⚡去读书",
-  "updated_at": "2026-12-20T02:30:58Z"
+  "name": "🦋 去读书",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "827": {
   "download_count": 126,
@@ -48937,11 +49000,11 @@
   "updated_at": "2026-11-12T02:31:15Z"
  },
  "838": {
-  "download_count": 106,
-  "fetched_at": "2026-12-19T03:40:54Z",
+  "download_count": 108,
+  "fetched_at": "2026-12-21T03:08:54Z",
   "kind": "book",
-  "name": "🌟顶点小说网",
-  "updated_at": "2026-11-13T02:30:36Z"
+  "name": "顶点小说网",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "8386": {
   "download_count": 99,
@@ -50169,11 +50232,11 @@
   "updated_at": "2026-09-26T02:31:11Z"
  },
  "968": {
-  "download_count": 109,
-  "fetched_at": "2026-12-20T11:22:44Z",
+  "download_count": 110,
+  "fetched_at": "2026-12-21T03:08:54Z",
   "kind": "book",
-  "name": "📂盐选文库",
-  "updated_at": "2026-12-20T02:30:43Z"
+  "name": "盐选文库",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "9682": {
   "download_count": 50,
@@ -50281,11 +50344,11 @@
   "updated_at": "2026-11-17T02:30:40Z"
  },
  "978": {
-  "download_count": 123,
-  "fetched_at": "2026-12-19T03:39:49Z",
+  "download_count": 126,
+  "fetched_at": "2026-12-21T03:08:54Z",
   "kind": "book",
-  "name": "⚡📂笔趣阁",
-  "updated_at": "2026-11-28T02:31:22Z"
+  "name": "笔趣阁",
+  "updated_at": "2026-12-21T02:30:31Z"
  },
  "979": {
   "download_count": 126,
@@ -50449,11 +50512,11 @@
   "updated_at": "2026-09-19T14:15:31Z"
  },
  "995": {
-  "download_count": 100,
-  "fetched_at": "2026-12-19T03:39:47Z",
+  "download_count": 101,
+  "fetched_at": "2026-12-21T03:08:54Z",
   "kind": "book",
-  "name": "玩文学网",
-  "updated_at": "2026-10-19T02:30:45Z"
+  "name": "玩文学小说网",
+  "updated_at": "2026-12-21T02:30:30Z"
  },
  "996": {
   "download_count": 96,
