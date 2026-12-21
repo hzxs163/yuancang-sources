@@ -144,8 +144,9 @@ def main(argv=None):
 
     def checkpoint():
         # catalog first: if the run dies between the two writes, the pool is
-        # merely re-fetched next time, never lost
-        if not args.dry_run:
+        # merely re-fetched next time, never lost. An empty pool never
+        # overwrites the cache (that would discard a good restore).
+        if not args.dry_run and pool:
             y.save_json(CATALOG_PATH, catalog, indent=1)
             y.save_pool(POOL_PATH, pool)
 
@@ -216,10 +217,12 @@ def main(argv=None):
     # listing endpoint returns only its first page (10 items) without params,
     # so every page must be walked to see all collections.
     coll_list = []
+    coll_listing_ok = True
     for pageno in range(1, 100):
         listing = get_json(f"/shuyuan/book-source-collections?page={pageno}&page_size=50")
         if listing is None:
             log(f"collection page {pageno}: fetch failed")
+            coll_listing_ok = False
             break
         items = listing.get("items") if isinstance(listing, dict) else listing
         if not items:
@@ -255,14 +258,18 @@ def main(argv=None):
 
     # entries no longer listed are kept; only a complete sweep may mark them
     # (the pool holds yiove alone, so every key here is ours)
-    if sweep_complete and not args.refresh:
+    if sweep_complete and coll_listing_ok and not args.refresh:
         for key in pool:
             if key not in seen:
                 catalog.setdefault(key, {})["orphaned_at"] = catalog.get(key, {}).get("orphaned_at") or y.now_iso()
                 counters["orphaned_kept"] = counters.get("orphaned_kept", 0) + 1
 
+    # an empty pool means nothing usable was fetched or restored; saving it
+    # would replace a good cache with an empty one
+    if not args.dry_run and not pool:
+        log("pool is empty - not saving state or outputs")
     # a --limit run is a test: it must not overwrite the real outputs
-    if not args.dry_run and not args.limit:
+    elif not args.dry_run and not args.limit:
         valid, suspects, invalid, stats = y.dedupe_and_validate(pool, catalog)
         counters["invalid_entries_pruned"] = y.prune_invalid(pool)
         counters["collections_written"] = y.write_collections(pool, catalog)
