@@ -2327,6 +2327,12 @@
   "section": "rss",
   "source_id": 965
  },
+ "yck-rss-966": {
+  "fetched_at": "2026-12-23T23:29:46Z",
+  "kind": "sub",
+  "section": "rss",
+  "source_id": 966
+ },
  "yck-rss-98": {
   "fetched_at": "2026-12-19T08:38:08Z",
   "kind": "sub",
@@ -38204,6 +38210,7 @@
  "yck-shuyuan-8411": {
   "fetched_at": "2026-12-19T07:40:49Z",
   "kind": "book",
+  "orphaned_at": "2026-12-23T23:30:20Z",
   "section": "shuyuan",
   "source_id": 8411
  },
@@ -38452,6 +38459,30 @@
   "kind": "book",
   "section": "shuyuan",
   "source_id": 8492
+ },
+ "yck-shuyuan-8495": {
+  "fetched_at": "2026-12-23T23:27:06Z",
+  "kind": "book",
+  "section": "shuyuan",
+  "source_id": 8495
+ },
+ "yck-shuyuan-8496": {
+  "fetched_at": "2026-12-23T23:27:06Z",
+  "kind": "book",
+  "section": "shuyuan",
+  "source_id": 8496
+ },
+ "yck-shuyuan-8497": {
+  "fetched_at": "2026-12-23T23:27:06Z",
+  "kind": "book",
+  "section": "shuyuan",
+  "source_id": 8497
+ },
+ "yck-shuyuan-8498": {
+  "fetched_at": "2026-12-23T23:27:06Z",
+  "kind": "book",
+  "section": "shuyuan",
+  "source_id": 8498
  },
  "yck-shuyuan-85": {
   "fetched_at": "2026-12-19T08:07:05Z",
@@ -42756,7 +42787,7 @@
   "source_id": 638
  },
  "yck-shuyuans-64": {
-  "fetched_at": "2026-12-22T23:33:03Z",
+  "fetched_at": "2026-12-23T23:29:46Z",
   "kind": "book",
   "section": "shuyuans",
   "source_id": 64
