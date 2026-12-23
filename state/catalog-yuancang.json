@@ -35,11 +35,11 @@
   "updated_at": "2026-09-19T14:15:13Z"
  },
  "1004": {
-  "download_count": 108,
-  "fetched_at": "2026-12-20T11:22:44Z",
+  "download_count": 121,
+  "fetched_at": "2026-12-23T23:32:07Z",
   "kind": "book",
-  "name": "📂⚡琦书网啦（魔法）",
-  "updated_at": "2026-12-20T02:30:56Z"
+  "name": "琦书屋-v1",
+  "updated_at": "2026-12-23T02:30:27Z"
  },
  "1005": {
   "download_count": 92,
@@ -7392,11 +7392,11 @@
   "updated_at": "2026-09-10T12:44:55Z"
  },
  "11627": {
-  "download_count": 308,
-  "fetched_at": "2026-12-20T11:17:43Z",
+  "download_count": 353,
+  "fetched_at": "2026-12-23T23:32:07Z",
   "kind": "book",
-  "name": "🔞🎬黄果短剧",
-  "updated_at": "2026-12-20T02:30:43Z"
+  "name": "黄果短剧",
+  "updated_at": "2026-12-23T02:30:23Z"
  },
  "1163": {
   "download_count": 146,
@@ -8141,11 +8141,11 @@
   "updated_at": "2026-10-22T02:30:33Z"
  },
  "11803": {
-  "download_count": 157,
-  "fetched_at": "2026-12-19T02:41:49Z",
+  "download_count": 174,
+  "fetched_at": "2026-12-23T23:32:07Z",
   "kind": "book",
-  "name": "言情小说",
-  "updated_at": "2026-12-10T02:33:50Z"
+  "name": "言情小说网(bgnovel)-v1",
+  "updated_at": "2026-12-23T02:30:25Z"
  },
  "11804": {
   "download_count": 155,
@@ -15960,11 +15960,11 @@
   "updated_at": "2026-12-09T02:32:01Z"
  },
  "12851": {
-  "download_count": 974,
-  "fetched_at": "2026-12-19T03:46:46Z",
+  "download_count": 1270,
+  "fetched_at": "2026-12-23T23:32:08Z",
   "kind": "sub",
   "name": "2048·麻豆传媒AI",
-  "updated_at": "2026-11-30T02:30:47Z"
+  "updated_at": "2026-12-23T02:30:35Z"
  },
  "12852": {
   "download_count": 1107,
@@ -17010,11 +17010,11 @@
   "updated_at": "2026-12-20T02:30:51Z"
  },
  "13000": {
-  "download_count": 836,
-  "fetched_at": "2026-12-20T11:15:47Z",
+  "download_count": 1291,
+  "fetched_at": "2026-12-23T23:32:07Z",
   "kind": "book",
   "name": "®️爱丽丝书屋2",
-  "updated_at": "2026-12-20T02:30:13Z"
+  "updated_at": "2026-12-23T02:30:21Z"
  },
  "13001": {
   "download_count": 374,
@@ -17512,6 +17512,34 @@
   "kind": "book",
   "name": "鲲弩小说",
   "updated_at": "2026-12-21T02:30:31Z"
+ },
+ "13066": {
+  "download_count": 191,
+  "fetched_at": "2026-12-23T23:32:07Z",
+  "kind": "book",
+  "name": "绅士漫画🔞",
+  "updated_at": "2026-12-23T02:30:11Z"
+ },
+ "13067": {
+  "download_count": 137,
+  "fetched_at": "2026-12-23T23:32:07Z",
+  "kind": "book",
+  "name": "部落读书",
+  "updated_at": "2026-12-23T02:30:16Z"
+ },
+ "13068": {
+  "download_count": 157,
+  "fetched_at": "2026-12-23T23:32:07Z",
+  "kind": "book",
+  "name": "清文小说",
+  "updated_at": "2026-12-23T02:30:19Z"
+ },
+ "13069": {
+  "download_count": 181,
+  "fetched_at": "2026-12-23T23:32:08Z",
+  "kind": "sub",
+  "name": "🎬夜果短剧",
+  "updated_at": "2026-12-23T02:30:37Z"
  },
  "1307": {
   "download_count": 333,
@@ -19075,11 +19103,11 @@
   "updated_at": "2026-12-20T02:30:47Z"
  },
  "1602": {
-  "download_count": 90,
-  "fetched_at": "2026-12-19T03:33:50Z",
+  "download_count": 105,
+  "fetched_at": "2026-12-23T23:32:07Z",
   "kind": "book",
   "name": "00小说网",
-  "updated_at": "2026-12-15T02:31:04Z"
+  "updated_at": "2026-12-23T02:30:09Z"
  },
  "1606": {
   "download_count": 53,
@@ -27300,11 +27328,11 @@
   "updated_at": "2026-12-20T02:30:56Z"
  },
  "499": {
-  "download_count": 229,
-  "fetched_at": "2026-12-20T11:23:48Z",
+  "download_count": 242,
+  "fetched_at": "2026-12-23T23:32:07Z",
   "kind": "book",
-  "name": "📂米读小说",
-  "updated_at": "2026-12-20T02:30:52Z"
+  "name": "米读小说",
+  "updated_at": "2026-12-23T02:30:14Z"
  },
  "4990": {
   "download_count": 49,
@@ -29575,11 +29603,11 @@
   "updated_at": "2026-11-28T02:31:30Z"
  },
  "53": {
-  "download_count": 1996,
-  "fetched_at": "2026-12-19T03:51:55Z",
+  "download_count": 2148,
+  "fetched_at": "2026-12-23T23:32:08Z",
   "kind": "sub",
   "name": "源仓库",
-  "updated_at": "2026-09-19T14:15:11Z"
+  "updated_at": "2026-12-23T07:10:20Z"
  },
  "530": {
   "download_count": 359,
