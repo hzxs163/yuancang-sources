@@ -9373,11 +9373,11 @@
   "updated_at": "2026-11-28T02:30:41Z"
  },
  "11970": {
-  "download_count": 110,
-  "fetched_at": "2026-12-21T03:08:49Z",
+  "download_count": 142,
+  "fetched_at": "2026-12-24T23:19:09Z",
   "kind": "book",
   "name": "小黄书",
-  "updated_at": "2026-12-21T02:30:20Z"
+  "updated_at": "2026-12-24T02:30:14Z"
  },
  "11971": {
   "download_count": 87,
@@ -11123,11 +11123,11 @@
   "updated_at": "2026-12-20T02:30:50Z"
  },
  "12206": {
-  "download_count": 384,
-  "fetched_at": "2026-12-20T11:16:47Z",
+  "download_count": 440,
+  "fetched_at": "2026-12-24T23:19:09Z",
   "kind": "book",
   "name": "🏷🎬番茄短剧·漫剧(APP)",
-  "updated_at": "2026-12-20T02:30:47Z"
+  "updated_at": "2026-12-24T13:32:26Z"
  },
  "12207": {
   "download_count": 366,
@@ -14679,11 +14679,11 @@
   "updated_at": "2026-12-15T02:31:05Z"
  },
  "12675": {
-  "download_count": 390,
-  "fetched_at": "2026-12-19T08:44:29Z",
+  "download_count": 438,
+  "fetched_at": "2026-12-24T23:19:09Z",
   "kind": "book",
   "name": "❄️听雪聚合",
-  "updated_at": "2026-12-15T02:31:04Z"
+  "updated_at": "2026-12-24T02:30:23Z"
  },
  "12676": {
   "download_count": 313,
@@ -15974,11 +15974,11 @@
   "updated_at": "2026-11-30T02:30:50Z"
  },
  "12853": {
-  "download_count": 970,
-  "fetched_at": "2026-12-19T03:45:56Z",
+  "download_count": 1291,
+  "fetched_at": "2026-12-24T23:19:11Z",
   "kind": "sub",
-  "name": "蜜橘视频",
-  "updated_at": "2026-11-30T02:30:55Z"
+  "name": "蜜橘视频🔞",
+  "updated_at": "2026-12-24T02:30:35Z"
  },
  "12854": {
   "download_count": 766,
@@ -17122,11 +17122,11 @@
   "updated_at": "2026-12-15T02:31:01Z"
  },
  "13015": {
-  "download_count": 447,
-  "fetched_at": "2026-12-19T08:42:21Z",
+  "download_count": 1070,
+  "fetched_at": "2026-12-24T23:19:09Z",
   "kind": "book",
   "name": "肉文屋1",
-  "updated_at": "2026-12-14T02:30:51Z"
+  "updated_at": "2026-12-24T11:23:49Z"
  },
  "13016": {
   "download_count": 449,
@@ -17353,11 +17353,11 @@
   "updated_at": "2026-12-15T02:31:03Z"
  },
  "13045": {
-  "download_count": 244,
-  "fetched_at": "2026-12-19T08:41:27Z",
+  "download_count": 832,
+  "fetched_at": "2026-12-24T23:19:09Z",
   "kind": "book",
   "name": "文库8（修复版）",
-  "updated_at": "2026-12-17T02:30:12Z"
+  "updated_at": "2026-12-24T11:14:12Z"
  },
  "13046": {
   "download_count": 377,
@@ -17444,11 +17444,11 @@
   "updated_at": "2026-12-20T02:30:25Z"
  },
  "13057": {
-  "download_count": 3,
-  "fetched_at": "2026-12-21T03:07:57Z",
+  "download_count": 772,
+  "fetched_at": "2026-12-24T23:19:09Z",
   "kind": "book",
   "name": "®️爱丽丝书屋（路四修）看注释！",
-  "updated_at": "2026-12-21T02:30:23Z"
+  "updated_at": "2026-12-24T11:13:27Z"
  },
  "13058": {
   "download_count": 0,
@@ -17514,11 +17514,11 @@
   "updated_at": "2026-12-21T02:30:31Z"
  },
  "13066": {
-  "download_count": 191,
-  "fetched_at": "2026-12-23T23:32:07Z",
+  "download_count": 383,
+  "fetched_at": "2026-12-24T23:19:09Z",
   "kind": "book",
   "name": "绅士漫画🔞",
-  "updated_at": "2026-12-23T02:30:11Z"
+  "updated_at": "2026-12-24T11:52:34Z"
  },
  "13067": {
   "download_count": 137,
@@ -17528,11 +17528,11 @@
   "updated_at": "2026-12-23T02:30:16Z"
  },
  "13068": {
-  "download_count": 157,
-  "fetched_at": "2026-12-23T23:32:07Z",
+  "download_count": 309,
+  "fetched_at": "2026-12-24T23:19:09Z",
   "kind": "book",
   "name": "清文小说",
-  "updated_at": "2026-12-23T02:30:19Z"
+  "updated_at": "2026-12-24T11:26:50Z"
  },
  "13069": {
   "download_count": 181,
@@ -17547,6 +17547,13 @@
   "kind": "book",
   "name": "影书小说",
   "updated_at": "2026-10-30T02:31:39Z"
+ },
+ "13070": {
+  "download_count": 109,
+  "fetched_at": "2026-12-24T23:19:11Z",
+  "kind": "sub",
+  "name": "🎬x影视",
+  "updated_at": "2026-12-24T02:30:32Z"
  },
  "1308": {
   "download_count": 315,
@@ -17941,11 +17948,11 @@
   "updated_at": "2026-11-12T02:30:48Z"
  },
  "1364": {
-  "download_count": 437,
-  "fetched_at": "2026-12-19T03:35:48Z",
+  "download_count": 473,
+  "fetched_at": "2026-12-24T23:19:09Z",
   "kind": "book",
   "name": "小说网\n🍅番茄小说源",
-  "updated_at": "2026-09-19T14:15:14Z"
+  "updated_at": "2026-12-24T11:55:22Z"
  },
  "1365": {
   "download_count": 225,
@@ -18200,11 +18207,11 @@
   "updated_at": "2026-12-10T02:33:52Z"
  },
  "140": {
-  "download_count": 1192,
-  "fetched_at": "2026-12-21T03:08:56Z",
+  "download_count": 1337,
+  "fetched_at": "2026-12-24T23:19:10Z",
   "kind": "book",
   "name": "爱丽丝书屋",
-  "updated_at": "2026-12-21T02:30:19Z"
+  "updated_at": "2026-12-24T02:30:27Z"
  },
  "1400": {
   "download_count": 495,
@@ -23555,11 +23562,11 @@
   "updated_at": "2026-09-19T14:15:17Z"
  },
  "432": {
-  "download_count": 953,
-  "fetched_at": "2026-12-20T11:23:48Z",
+  "download_count": 1037,
+  "fetched_at": "2026-12-24T23:19:10Z",
   "kind": "book",
-  "name": "🏷番茄小说",
-  "updated_at": "2026-12-20T02:30:47Z"
+  "name": "番茄小说（聚合）",
+  "updated_at": "2026-12-24T02:30:25Z"
  },
  "4320": {
   "download_count": 30,
@@ -27692,11 +27699,11 @@
   "updated_at": "2026-10-30T02:31:22Z"
  },
  "5039": {
-  "download_count": 106,
-  "fetched_at": "2026-12-20T11:20:44Z",
+  "download_count": 126,
+  "fetched_at": "2026-12-24T23:19:09Z",
   "kind": "book",
-  "name": "🏷书旗小说（知秋）",
-  "updated_at": "2026-12-20T02:30:46Z"
+  "name": "书旗小说(t.shuqi.com)",
+  "updated_at": "2026-12-24T02:30:16Z"
  },
  "504": {
   "download_count": 230,
