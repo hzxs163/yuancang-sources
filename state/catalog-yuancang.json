@@ -17590,6 +17590,34 @@
   "name": "长乐歌",
   "updated_at": "2026-09-19T14:15:14Z"
  },
+ "13081": {
+  "download_count": 100,
+  "fetched_at": "2026-12-27T22:42:57Z",
+  "kind": "book",
+  "name": "汐庭斋文学网",
+  "updated_at": "2026-12-27T02:30:12Z"
+ },
+ "13082": {
+  "download_count": 70,
+  "fetched_at": "2026-12-27T22:42:51Z",
+  "kind": "book",
+  "name": "墨书阁",
+  "updated_at": "2026-12-27T09:04:07Z"
+ },
+ "13083": {
+  "download_count": 59,
+  "fetched_at": "2026-12-27T22:42:51Z",
+  "kind": "book",
+  "name": "墨阁听书源",
+  "updated_at": "2026-12-27T09:04:54Z"
+ },
+ "13084": {
+  "download_count": 65,
+  "fetched_at": "2026-12-27T22:42:51Z",
+  "kind": "book",
+  "name": "墨阁漫画源",
+  "updated_at": "2026-12-27T09:05:29Z"
+ },
  "1309": {
   "download_count": 391,
   "fetched_at": "2026-12-19T03:35:53Z",
@@ -18067,11 +18095,11 @@
   "updated_at": "2026-09-19T14:15:14Z"
  },
  "1377": {
-  "download_count": 289,
-  "fetched_at": "2026-12-26T22:31:27Z",
+  "download_count": 307,
+  "fetched_at": "2026-12-27T22:42:57Z",
   "kind": "book",
-  "name": "⚡📂得间小说",
-  "updated_at": "2026-12-26T02:31:05Z"
+  "name": "得间小说（全本）",
+  "updated_at": "2026-12-27T02:30:19Z"
  },
  "1378": {
   "download_count": 287,
@@ -29036,11 +29064,11 @@
   "updated_at": "2026-12-26T02:31:08Z"
  },
  "5218": {
-  "download_count": 46,
-  "fetched_at": "2026-12-19T03:19:49Z",
+  "download_count": 64,
+  "fetched_at": "2026-12-27T22:42:57Z",
   "kind": "book",
-  "name": "沱书文存（优++）",
-  "updated_at": "2026-11-07T02:30:41Z"
+  "name": "沱书·文存",
+  "updated_at": "2026-12-27T02:30:09Z"
  },
  "5219": {
   "download_count": 134,
@@ -30940,11 +30968,11 @@
   "updated_at": "2026-09-22T02:31:02Z"
  },
  "5476": {
-  "download_count": 86,
-  "fetched_at": "2026-12-26T22:29:23Z",
+  "download_count": 96,
+  "fetched_at": "2026-12-27T22:42:57Z",
   "kind": "book",
-  "name": "⚡📂爱乐文学",
-  "updated_at": "2026-12-26T02:31:03Z"
+  "name": "爱乐文学-v2",
+  "updated_at": "2026-12-27T02:30:16Z"
  },
  "5477": {
   "download_count": 47,
